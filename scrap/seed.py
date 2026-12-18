@@ -57,24 +57,18 @@ SETTINGS = {
 
 # slug, name, role_ar, role_en, bio_ar, bio_en
 MEMBERS = [
-    ("vanta", "VANTA", "الزعيم", "The Boss",
-     "مؤسس SCRAP. هادئ حاد الذكاء، ولا يخسر حربًا يخطط لها.",
-     "Founder of SCRAP. Calm, razor-sharp, and never loses a war he plans."),
-    ("rust", "RUST", "قائد الهجوم", "Assault Lead",
-     "يقتحم أولًا ويسأل لاحقًا. سمعته تسبقه إلى كل ساحة.",
-     "Breaches first, asks later. His reputation walks into every arena before he does."),
-    ("glitch", "GLITCH", "خبيرة الأنظمة", "Systems Hacker",
-     "تخترق الدفاعات وتطفئ الأضواء قبل أن يدرك العدو ما حدث.",
-     "Cracks defenses and kills the lights before the enemy knows what happened."),
-    ("nova", "NOVA", "القنّاصة", "Sniper",
-     "طلقة واحدة، خصم واحد. لا تحتاج إلى أكثر.",
-     "One shot, one down. She never needs more."),
-    ("duster", "DUSTER", "سائق الهروب", "Getaway Driver",
-     "يعرف كل طريق مختصر في خريطة الخردة، ويصل دائمًا قبل الجميع.",
-     "Knows every shortcut on the scrap map and always arrives first."),
-    ("cinder", "CINDER", "خبير التفجيرات", "Demolitions Expert",
-     "حيث يمرّ، تتحول الجدران إلى ممرات.",
-     "Where he walks, walls become doorways."),
+    ("vanta", "G1", "الزعيم", "The Boss",
+     "زعيم SCRAP وصاحب القرار الأخير. كلمته تُنفَّذ قبل أن تنتهي.",
+     "Leader of SCRAP and the final word. His orders are carried out before he finishes speaking."),
+    ("glitch", "؟؟؟", "المدير المجهول", "The Unknown Director",
+     "لا أحد يعرف اسمه ولا وجهه. يدير كل شيء من الظل.",
+     "No one knows his name or face. He runs everything from the shadows."),
+    ("rust", "G2", "عضو", "Member",
+     "من أعمدة العصابة، حاضر في كل مواجهة.",
+     "A pillar of the crew, present in every fight."),
+    ("cinder", "G4", "عضو", "Member",
+     "من أعمدة العصابة، لا يتأخر عن النداء.",
+     "A pillar of the crew, never late to the call."),
 ]
 
 # slug, name_ar, name_en, icon
