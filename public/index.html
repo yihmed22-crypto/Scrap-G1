@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="{{LANG}}" dir="{{DIR}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta name="robots" content="{{ROBOTS}}">
+<meta name="theme-color" content="#08080b">
+<link rel="canonical" href="{{CANON}}">
+{{ALTERNATES}}
+{{OG}}
+<link rel="icon" href="/assets/art/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/css/main.css">
+<style>:root{--red:{{ACCENT}}}</style>
+<script src="/assets/js/boot.js"></script>
+{{JSONLD}}
+</head>
+<body data-page="">
+<a class="skip" href="#view" data-i18n="common.skip">Skip to content</a>
+<canvas id="smoke" aria-hidden="true"></canvas>
+<div class="bg-layer" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="noise" aria-hidden="true"></div>
+<div id="veil" class="veil" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" data-link aria-label="SCRAP">
+      <span class="brand-mark"><img src="/assets/art/logo.svg" alt="" width="40" height="40"></span>
+      <span class="brand-word">SCRAP</span>
+    </a>
+    <nav id="nav" class="nav" data-i18n-attr="aria-label:nav.main" aria-label="Main navigation">
+      <a href="/" data-link data-nav="/" data-i18n="nav.home">Home</a>
+      <a href="/news" data-link data-nav="/news" data-i18n="nav.news">News</a>
+      <a href="/gang" data-link data-nav="/gang" data-i18n="nav.gang">The Gang</a>
+      <a href="/shop" data-link data-nav="/shop" data-i18n="nav.shop">Shop</a>
+      <a href="/join" data-link data-nav="/join" class="nav-cta" data-i18n="nav.join">Join Us</a>
+    </nav>
+    <div class="header-tools">
+      <div id="lang-switch" class="lang-switch" role="group" data-i18n-attr="aria-label:lang.label" aria-label="Language" data-active="{{LANG}}">
+        <i class="lang-thumb" aria-hidden="true"></i>
+        <button type="button" class="lang-btn" data-lang="ar" lang="ar" aria-pressed="false" title="العربية"><span>AR</span></button>
+        <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false" title="English"><span>EN</span></button>
+      </div>
+      <button id="menu-btn" class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" data-i18n-attr="aria-label:nav.menu" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="view" class="view" tabindex="-1">
+  <noscript><p class="container" style="padding:6rem 0">{{NOSCRIPT}}</p></noscript>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" data-link aria-label="SCRAP"><span class="brand-mark"><img src="/assets/art/logo.svg" alt="" width="40" height="40"></span><span class="brand-word">SCRAP</span></a>
+      <p id="footer-tagline" class="muted"></p>
+    </div>
+    <div id="footer-social" class="social-row"></div>
+    <p id="footer-text" class="fineprint"></p>
+  </div>
+</footer>
+
+<script type="application/json" id="boot-data">{{BOOT}}</script>
+<script type="module" src="/assets/js/app.js"></script>
+</body>
+</html>

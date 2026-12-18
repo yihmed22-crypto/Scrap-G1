@@ -1,0 +1,344 @@
+/* Page views. Each view returns { title, desc?, node } and is re-run when the language changes. */
+import { h, icon, safeUrl, safeImg } from './util.js';
+import * as api from './api.js';
+import { t, L, S, getLang, fmtDate, fmtNum, errorText } from './i18n.js';
+
+export const shared = { settings: {}, categories: [] };
+
+const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
+const rk = (r) => (RARITIES.includes(r) ? r : 'common');
+const link = (href, attrs, ...kids) => h('a', { href, 'data-link': '', ...(attrs || {}) }, ...kids);
+const catName = (p) => (getLang() === 'ar' ? p.category_name_ar : p.category_name_en) || p.category_name_en || p.category_name_ar;
+
+/* ------------------------------------------------------------------ pieces */
+function picture(src, alt, w, hgt) {
+  const u = safeImg(src);
+  return u ? h('img', { src: u, alt, loading: 'lazy', decoding: 'async', width: w, height: hgt }) : h('div', { class: 'img-fallback', 'aria-hidden': 'true' }, icon('skull'));
+}
+
+function sectionHead(title, intro, more) {
+  return h('header', { class: 'section-head reveal' },
+    h('div', null, h('h2', { class: 'section-title' }, title), intro ? h('p', { class: 'section-intro' }, intro) : null),
+    more ? link(more.href, { class: 'more-link' }, more.text, icon('arrow', 'arrow')) : null);
+}
+
+function pageHead(title, intro) {
+  return h('header', { class: 'page-head container' },
+    h('h1', { class: 'page-title glitch', 'data-text': title }, title),
+    intro ? h('p', { class: 'lead' }, intro) : null);
+}
+
+function newsCard(n) {
+  const href = `/news/${n.id}`;
+  return h('article', { class: 'card news-card reveal' },
+    link(href, { class: 'card-media', tabindex: '-1', 'aria-hidden': 'true' }, picture(n.image, '', 1200, 630)),
+    h('div', { class: 'card-body' },
+      h('div', { class: 'meta' },
+        n.pinned ? h('span', { class: 'tag tag-hot' }, t('news.pinned')) : null,
+        h('time', { datetime: new Date(n.created_at * 1000).toISOString() }, fmtDate(n.created_at))),
+      h('h3', { class: 'card-title' }, link(href, null, L(n, 'title'))),
+      h('p', { class: 'card-text' }, L(n, 'summary')),
+      link(href, { class: 'more-link' }, t('common.readMore'), icon('arrow', 'arrow'))));
+}
+
+function productCard(p) {
+  const r = rk(p.rarity), href = `/shop/${p.slug}`, name = L(p, 'name');
+  return h('article', { class: `card product-card rarity-${r} reveal` },
+    link(href, { class: 'product-media', 'aria-label': name }, picture(p.image, name, 800, 600),
+      h('span', { class: 'rarity-tag' }, t('rarity.' + r))),
+    h('div', { class: 'card-body' },
+      h('p', { class: 'eyebrow' }, catName(p)),
+      h('h3', { class: 'card-title' }, link(href, null, name)),
+      h('div', { class: 'price' }, icon('coin'), h('strong', null, fmtNum(p.price)), h('small', null, t('common.sc')))));
+}
+
+function memberCard(m) {
+  const soc = safeUrl(m.social_url);
+  return h('article', { class: 'card member-card reveal' },
+    h('div', { class: 'member-photo' }, picture(m.image, m.name, 600, 720),
+      h('span', { class: 'member-role' }, L(m, 'role'))),
+    h('div', { class: 'card-body' },
+      h('h3', { class: 'member-name' }, m.name),
+      h('p', { class: 'card-text' }, L(m, 'bio')),
+      soc ? h('a', { class: 'icon-link', href: soc, target: '_blank', rel: 'noopener noreferrer', 'aria-label': m.name + ' ' + t('common.newTab') }, icon('link')) : null));
+}
+
+function statBars(p) {
+  const rows = [['power', p.stat_power], ['speed', p.stat_speed], ['range', p.stat_range], ['control', p.stat_control]];
+  if (rows.every(([, v]) => !v)) return null;
+  return h('div', { class: 'stats-box' },
+    h('h2', { class: 'box-title' }, t('product.stats')),
+    rows.map(([k, v], i) => h('div', { class: 'stat-row' },
+      h('span', { class: 'stat-label' }, t('stat.' + k)),
+      h('div', { class: 'bar', role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': v, 'aria-label': t('stat.' + k) },
+        h('i', { style: { '--v': v + '%', '--i': i } })),
+      h('span', { class: 'stat-num' }, v))));
+}
+
+const retryBox = (fn) => h('div', { class: 'container notice-box' }, h('p', null, t('err.load')),
+  h('button', { class: 'btn btn-ghost', type: 'button', onclick: fn }, t('common.retry')));
+
+/* ------------------------------------------------------------------- home */
+function parseStat(v) {
+  const m = /^(\D*)(\d[\d,]*)(.*)$/.exec(v || '');
+  return m ? { pre: m[1], n: parseInt(m[2].replace(/,/g, ''), 10), post: m[3] } : null;
+}
+
+async function home() {
+  const st = shared.settings;
+  const [members, news, featured] = await Promise.all([
+    api.get('/api/members'), api.get('/api/news?limit=3'), api.get('/api/products?featured=1&limit=4'),
+  ]);
+  let products = featured.items;
+  if (products.length < 4) products = (await api.get('/api/products?limit=4&sort=rarity')).items;
+
+  const heroImg = safeImg(S(st, 'hero_image'));
+  const title = S(st, 'hero_title');
+  const stats = [1, 2, 3].map((i) => ({ v: parseStat(S(st, `stat${i}_value`)), raw: S(st, `stat${i}_value`), label: S(st, `stat${i}_label`) }))
+    .filter((s) => s.raw && s.label);
+  const joinUrl = safeUrl(S(st, 'url_discord'));
+
+  const hero = h('section', { class: 'hero' },
+    heroImg ? h('div', { class: 'hero-bg', style: { backgroundImage: `url("${heroImg}")` } }) : null,
+    h('div', { class: 'container hero-inner' },
+      h('p', { class: 'kicker hero-in', style: { '--d': '60ms' } }, S(st, 'hero_kicker')),
+      h('h1', { class: 'hero-title glitch hero-in', 'data-text': title, style: { '--d': '160ms' } }, title),
+      h('p', { class: 'lead hero-in', style: { '--d': '280ms' } }, S(st, 'hero_subtitle')),
+      h('div', { class: 'cta-row hero-in', style: { '--d': '400ms' } },
+        link('/join', { class: 'btn btn-primary btn-lg' }, h('span', null, t('home.cta.join')), icon('arrow', 'arrow')),
+        link('/shop', { class: 'btn btn-ghost btn-lg' }, h('span', null, t('home.cta.shop')))),
+      stats.length ? h('dl', { class: 'hero-stats hero-in', style: { '--d': '520ms' } }, stats.map((s) =>
+        h('div', { class: 'hero-stat' },
+          h('dd', { class: 'num', ...(s.v ? { 'data-count': s.v.n, 'data-pre': s.v.pre, 'data-post': s.v.post } : {}) }, s.raw),
+          h('dt', null, s.label)))) : null),
+    h('div', { class: 'scroll-hint', 'aria-hidden': 'true' }, h('span', null, t('home.scroll')), h('i')));
+
+  const values = [1, 2, 3].filter((i) => S(st, `value${i}_title`)).map((i) =>
+    h('li', { class: 'value-card reveal', style: { '--d': (i - 1) * 90 + 'ms' } },
+      h('span', { class: 'value-num' }, '0' + i),
+      h('h3', null, S(st, `value${i}_title`)), h('p', null, S(st, `value${i}_text`))));
+
+  const about = h('section', { class: 'section container about', id: 'about' },
+    h('div', { class: 'about-text reveal' },
+      h('h2', { class: 'section-title' }, S(st, 'about_title')),
+      h('p', { class: 'lead' }, S(st, 'about_text')),
+      S(st, 'about_text2') ? h('p', null, S(st, 'about_text2')) : null),
+    h('ul', { class: 'values' }, values));
+
+  const crew = h('section', { class: 'section container' },
+    sectionHead(t('home.crew.title'), S(st, 'gang_intro'), { href: '/gang', text: t('common.viewAll') }),
+    h('div', { class: 'grid grid-members' }, members.items.slice(0, 6).map(memberCard)));
+
+  const newsSec = news.items.length ? h('section', { class: 'section container' },
+    sectionHead(t('home.news.title'), S(st, 'news_intro'), { href: '/news', text: t('common.viewAll') }),
+    h('div', { class: 'grid grid-news' }, news.items.map(newsCard))) : null;
+
+  const shopSec = products.length ? h('section', { class: 'section container' },
+    sectionHead(t('home.shop.title'), S(st, 'shop_intro'), { href: '/shop', text: t('common.viewAll') }),
+    h('div', { class: 'grid grid-products' }, products.map(productCard))) : null;
+
+  const cta = h('section', { class: 'section container' }, h('div', { class: 'cta-banner reveal' },
+    h('div', null, h('h2', { class: 'section-title' }, S(st, 'join_title')), h('p', null, S(st, 'join_text'))),
+    h('div', { class: 'cta-row' },
+      link('/join', { class: 'btn btn-primary btn-lg' }, h('span', null, t('home.cta.join')), icon('arrow', 'arrow')),
+      joinUrl ? h('a', { class: 'btn btn-ghost btn-lg', href: joinUrl, target: '_blank', rel: 'noopener noreferrer' }, icon('discord'), h('span', null, t('join.discordBtn'))) : null)));
+
+  return { home: true, title: S(st, 'site_tagline'), desc: S(st, 'seo_description'), node: h('div', null, hero, about, crew, newsSec, shopSec, cta) };
+}
+
+/* ------------------------------------------------------------------- news */
+async function newsList() {
+  const st = shared.settings;
+  const PAGE = 9;
+  const grid = h('div', { class: 'grid grid-news' });
+  const more = h('button', { class: 'btn btn-ghost', type: 'button' }, t('news.loadMore'));
+  const moreWrap = h('div', { class: 'center' }, more);
+  let offset = 0;
+
+  async function load() {
+    more.disabled = true;
+    try {
+      const r = await api.get(`/api/news?limit=${PAGE}&offset=${offset}`);
+      r.items.forEach((n) => grid.append(newsCard(n)));
+      offset += r.items.length;
+      moreWrap.hidden = offset >= r.total;
+      if (!r.total) grid.replaceWith(h('p', { class: 'empty' }, t('news.empty')));
+      window.dispatchEvent(new CustomEvent('scrap:content'));
+    } finally { more.disabled = false; }
+  }
+  more.addEventListener('click', load);
+  await load();
+  return { title: t('news.title'), desc: S(st, 'news_intro'),
+    node: h('div', null, pageHead(t('news.title'), S(st, 'news_intro')), h('section', { class: 'container section-tight' }, grid, moreWrap)) };
+}
+
+async function newsItem({ params }) {
+  const n = await api.get(`/api/news/${params[0]}`);
+  const body = (L(n, 'body') || L(n, 'summary')).split(/\n{2,}/).filter(Boolean);
+  const others = (await api.get('/api/news?limit=4')).items.filter((x) => x.id !== n.id).slice(0, 3);
+  const img = safeImg(n.image);
+  const node = h('div', null,
+    h('article', { class: 'container article' },
+      link('/news', { class: 'back-link' }, icon('arrow', 'arrow arrow-back'), t('news.back')),
+      h('div', { class: 'meta' }, n.pinned ? h('span', { class: 'tag tag-hot' }, t('news.pinned')) : null,
+        h('time', { datetime: new Date(n.created_at * 1000).toISOString() }, fmtDate(n.created_at))),
+      h('h1', { class: 'page-title' }, L(n, 'title')),
+      img ? h('figure', { class: 'article-cover' }, h('img', { src: img, alt: '', width: 1200, height: 630, decoding: 'async' })) : null,
+      h('div', { class: 'prose' }, body.map((p) => h('p', null, p)))),
+    others.length ? h('section', { class: 'section container' }, sectionHead(t('news.more')), h('div', { class: 'grid grid-news' }, others.map(newsCard))) : null);
+  return { title: L(n, 'title'), desc: L(n, 'summary'), node };
+}
+
+/* -------------------------------------------------------------------- gang */
+async function gang() {
+  const st = shared.settings;
+  const r = await api.get('/api/members');
+  return { title: t('gang.title'), desc: S(st, 'gang_intro'),
+    node: h('div', null, pageHead(t('gang.title'), S(st, 'gang_intro')),
+      h('section', { class: 'container section-tight' },
+        r.items.length ? h('div', { class: 'grid grid-members' }, r.items.map(memberCard)) : h('p', { class: 'empty' }, t('gang.empty')))) };
+}
+
+/* -------------------------------------------------------------------- shop */
+async function shop({ url }) {
+  const st = shared.settings;
+  const state = {
+    category: url.searchParams.get('category') || '', q: url.searchParams.get('q') || '',
+    sort: url.searchParams.get('sort') || 'new', rarity: url.searchParams.get('rarity') || '',
+  };
+  const grid = h('div', { class: 'grid grid-products', 'aria-live': 'polite' });
+  const count = h('p', { class: 'count' });
+  let seq = 0;
+
+  const syncUrl = () => {
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries(state)) if (v && !(k === 'sort' && v === 'new')) p.set(k, v);
+    history.replaceState(history.state, '', location.pathname + (p.toString() ? '?' + p : ''));
+  };
+
+  async function refresh() {
+    const my = ++seq;
+    const p = new URLSearchParams({ limit: '60', sort: state.sort });
+    if (state.category) p.set('category', state.category);
+    if (state.rarity) p.set('rarity', state.rarity);
+    if (state.q) p.set('q', state.q);
+    grid.classList.add('is-busy');
+    try {
+      const r = await api.get('/api/products?' + p);
+      if (my !== seq) return;
+      grid.replaceChildren(...(r.items.length ? r.items.map(productCard) : [h('p', { class: 'empty' }, t('shop.empty'))]));
+      count.textContent = t('shop.count', { n: fmtNum(r.total) });
+      window.dispatchEvent(new CustomEvent('scrap:content'));
+    } catch (e) {
+      if (my === seq) grid.replaceChildren(retryBox(refresh));
+    } finally { if (my === seq) grid.classList.remove('is-busy'); }
+  }
+
+  const chips = h('div', { class: 'chips', role: 'group', 'aria-label': t('shop.categories') });
+  const renderChips = () => {
+    const items = [{ slug: '', label: t('shop.all'), icon: 'bolt' }, ...shared.categories.map((c) => ({ slug: c.slug, label: L(c, 'name'), icon: c.icon }))];
+    chips.replaceChildren(...items.map((c) => h('button', {
+      class: 'chip' + (state.category === c.slug ? ' is-active' : ''), type: 'button', 'aria-pressed': String(state.category === c.slug),
+      onclick: () => { state.category = c.slug; renderChips(); syncUrl(); refresh(); },
+    }, icon(c.icon), h('span', null, c.label))));
+  };
+  renderChips();
+
+  let timer;
+  const search = h('input', { class: 'input', type: 'search', value: state.q, maxlength: 60, placeholder: t('shop.search'), 'aria-label': t('shop.search'),
+    oninput: (e) => { clearTimeout(timer); timer = setTimeout(() => { state.q = e.target.value.trim(); syncUrl(); refresh(); }, 250); } });
+  search.value = state.q;
+  const sel = (label, key, opts) => h('label', { class: 'select-wrap' }, h('span', { class: 'sr-only' }, label),
+    h('select', { class: 'input', onchange: (e) => { state[key] = e.target.value; syncUrl(); refresh(); } },
+      opts.map(([v, l]) => h('option', { value: v, selected: state[key] === v }, l))));
+
+  const toolbar = h('div', { class: 'toolbar' },
+    h('div', { class: 'search-wrap' }, icon('search'), search),
+    sel(t('shop.rarityAll'), 'rarity', [['', t('shop.rarityAll')], ...RARITIES.map((r) => [r, t('rarity.' + r)])]),
+    sel(t('shop.sort'), 'sort', ['new', 'price_asc', 'price_desc', 'rarity', 'name'].map((s) => [s, t('shop.sort.' + s)])));
+
+  await refresh();
+  return { title: t('shop.title'), desc: S(st, 'shop_intro'),
+    node: h('div', null, pageHead(t('shop.title'), S(st, 'shop_intro')),
+      h('section', { class: 'container section-tight' }, toolbar, chips,
+        h('div', { class: 'shop-meta' }, count, h('p', { class: 'fineprint' }, t('shop.notice'))), grid)) };
+}
+
+async function product({ params }) {
+  const { item: p, related } = await api.get(`/api/products/${params[0]}`);
+  const r = rk(p.rarity), name = L(p, 'name'), img = safeImg(p.image);
+  const node = h('div', null, h('article', { class: `container product-page rarity-${r}` },
+    h('div', { class: 'product-visual reveal' },
+      img ? h('img', { src: img, alt: name, width: 800, height: 600, decoding: 'async' }) : h('div', { class: 'img-fallback' }, icon('skull')),
+      h('span', { class: 'rarity-tag' }, t('rarity.' + r))),
+    h('div', { class: 'product-info' },
+      link('/shop', { class: 'back-link' }, icon('arrow', 'arrow arrow-back'), t('product.back')),
+      h('p', { class: 'eyebrow' }, link('/shop?category=' + encodeURIComponent(p.category_slug), null, catName(p))),
+      h('h1', { class: 'page-title' }, name),
+      h('p', { class: 'virtual' }, t('product.virtual')),
+      h('div', { class: 'price price-lg' }, icon('coin'), h('strong', null, fmtNum(p.price)), h('small', null, t('common.currency'))),
+      h('p', { class: 'lead' }, L(p, 'desc')),
+      statBars(p),
+      h('div', { class: 'cta-row' }, link('/join', { class: 'btn btn-primary btn-lg' }, h('span', null, t('product.get')), icon('arrow', 'arrow'))),
+      h('dl', { class: 'facts' },
+        h('div', null, h('dt', null, t('product.category')), h('dd', null, catName(p))),
+        h('div', null, h('dt', null, t('product.rarity')), h('dd', { class: 'rarity-text' }, t('rarity.' + r)))))),
+    related.length ? h('section', { class: 'section container' }, sectionHead(t('product.related')), h('div', { class: 'grid grid-products' }, related.map(productCard))) : null);
+  return { title: name, desc: L(p, 'desc'), node };
+}
+
+/* -------------------------------------------------------------------- join */
+async function join() {
+  const st = shared.settings;
+  const discordUrl = safeUrl(S(st, 'url_discord'));
+  const err = h('p', { class: 'form-error', role: 'alert', hidden: true });
+  const btn = h('button', { class: 'btn btn-primary btn-lg', type: 'submit' }, h('span', null, t('join.submit')));
+  const field = (id, label, input, hint) => h('div', { class: 'field' }, h('label', { for: id }, label), input, hint ? h('small', null, hint) : null);
+  const form = h('form', { class: 'form panel', novalidate: true },
+    field('f-tag', t('join.gamertag'), h('input', { class: 'input', id: 'f-tag', name: 'gamertag', required: true, minlength: 2, maxlength: 40, autocomplete: 'nickname' }), t('join.hint.gamertag')),
+    field('f-dc', t('join.discord'), h('input', { class: 'input', id: 'f-dc', name: 'discord', maxlength: 60, autocomplete: 'off' })),
+    field('f-msg', t('join.message'), h('textarea', { class: 'input', id: 'f-msg', name: 'message', rows: 5, maxlength: 1000 })),
+    h('div', { class: 'hp', 'aria-hidden': 'true' }, h('label', null, 'Website', h('input', { name: 'website', tabindex: '-1', autocomplete: 'off' }))),
+    err, btn);
+  const wrap = h('div', { class: 'join-grid' }, form, h('aside', { class: 'panel join-side' },
+    h('h2', { class: 'box-title' }, S(st, 'join_title')), h('p', null, S(st, 'join_text')),
+    discordUrl ? h('div', null, h('p', { class: 'or' }, t('join.or')),
+      h('a', { class: 'btn btn-ghost', href: discordUrl, target: '_blank', rel: 'noopener noreferrer' }, icon('discord'), h('span', null, t('join.discordBtn')))) : null));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form));
+    if (!d.gamertag || d.gamertag.trim().length < 2) { err.textContent = t('err.required_field'); err.hidden = false; form.gamertag.focus(); return; }
+    err.hidden = true; btn.disabled = true; btn.firstChild.textContent = t('join.sending');
+    try {
+      await api.post('/api/join', { ...d, lang: getLang() });
+      form.replaceWith(h('div', { class: 'panel success', role: 'status' }, icon('check'), h('p', null, t('join.success'))));
+    } catch (ex) {
+      err.textContent = errorText(ex); err.hidden = false; btn.disabled = false; btn.firstChild.textContent = t('join.submit');
+    }
+  });
+  return { title: t('nav.join'), desc: S(st, 'join_text'), node: h('div', null, pageHead(t('join.title'), t('join.lead')), h('section', { class: 'container section-tight' }, wrap)) };
+}
+
+/* --------------------------------------------------------------------- 404 */
+export function notFound() {
+  return { status: 404, title: t('e404.title'), node: h('section', { class: 'container notfound' },
+    h('p', { class: 'code' }, '404'), h('h1', { class: 'page-title' }, t('e404.title')), h('p', { class: 'lead' }, t('e404.text')),
+    link('/', { class: 'btn btn-primary btn-lg' }, h('span', null, t('e404.home')), icon('arrow', 'arrow'))) };
+}
+
+/* ------------------------------------------------------------------ router */
+const ROUTES = [
+  [/^\/$/, home, '/'], [/^\/news$/, newsList, '/news'], [/^\/news\/(\d+)$/, newsItem, '/news'],
+  [/^\/gang$/, gang, '/gang'], [/^\/shop$/, shop, '/shop'], [/^\/shop\/([a-z0-9-]+)$/, product, '/shop'],
+  [/^\/join$/, join, '/join'],
+];
+
+export function match(path) {
+  const clean = path.length > 1 ? path.replace(/\/+$/, '') : path;
+  for (const [rx, view, nav] of ROUTES) {
+    const m = rx.exec(clean);
+    if (m) return { view, nav, params: m.slice(1) };
+  }
+  return null;
+}

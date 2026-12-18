@@ -1,0 +1,3 @@
+# The site itself needs ONLY the Python standard library (3.10+).
+# gunicorn is recommended for production:
+gunicorn>=22.0

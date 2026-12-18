@@ -1,0 +1,23 @@
+# /etc/systemd/system/scrap.service
+[Unit]
+Description=SCRAP website
+After=network.target
+
+[Service]
+User=scrap
+Group=scrap
+WorkingDirectory=/opt/scrap
+EnvironmentFile=/etc/scrap.env
+# One process, many threads: the in-memory rate limiter then covers all requests.
+ExecStart=/opt/scrap/venv/bin/gunicorn --worker-class gthread --workers 1 --threads 16 --bind 127.0.0.1:8000 --access-logfile - server:application
+Restart=always
+RestartSec=3
+# hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/scrap
+
+[Install]
+WantedBy=multi-user.target

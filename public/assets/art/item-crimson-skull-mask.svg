@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="58%" r="75%">
+    <stop offset="0" stop-color="#e10a22" stop-opacity=".38"/><stop offset=".55" stop-color="#14141a"/>
+    <stop offset="1" stop-color="#06060a"/>
+  </radialGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7a7d8c"/><stop offset=".45" stop-color="#3b3d48"/><stop offset="1" stop-color="#1a1b22"/>
+  </linearGradient>
+  <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2a2b34"/><stop offset="1" stop-color="#101116"/>
+  </linearGradient>
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+    <path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".05"/>
+  </pattern>
+  <pattern id="hazard" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="12" height="24" fill="#e10a22" fill-opacity=".16"/>
+  </pattern>
+</defs><rect width="800" height="600" fill="url(#bg)"/><rect width="800" height="600" fill="url(#grid)"/><rect x="0" y="574" width="800" height="26" fill="url(#hazard)"/><path d="M18 52V18H52M782 52V18H748M18 548V582H52M782 548V582H748" stroke="#e10a22" stroke-width="3" fill="none" opacity=".9"/><g transform="translate(120 96) scale(1.4)"><path d="M92 64 Q200 22 308 64 V172 Q308 252 200 288 Q92 252 92 172 Z" fill="#e9e9ee" stroke="#d0d3dc" stroke-width="3"/><path d="M92 64 Q200 22 308 64 V172 Q308 252 200 288 Q92 252 92 172 Z" fill="url(#dark)" opacity=".35"/><polygon points="122,116 186,134 178,164 120,152" fill="#07070a"/><polygon points="278,116 214,134 222,164 280,152" fill="#07070a"/><polygon points="130,124 176,138 172,154 128,146" fill="#d0d3dc" filter="url(#glow)"/><polygon points="270,124 224,138 228,154 272,146" fill="#d0d3dc" filter="url(#glow)"/><polygon points="200,162 184,206 216,206" fill="#07070a"/><rect x="146" y="232" width="108" height="26" fill="#07070a"/><line x1="164" y1="232" x2="164" y2="258" stroke="#e9e9ee" stroke-width="4"/><line x1="184" y1="232" x2="184" y2="258" stroke="#e9e9ee" stroke-width="4"/><line x1="204" y1="232" x2="204" y2="258" stroke="#e9e9ee" stroke-width="4"/><line x1="224" y1="232" x2="224" y2="258" stroke="#e9e9ee" stroke-width="4"/><polyline points="236,40 222,86 238,110 226,140" fill="none" stroke="#d0d3dc" stroke-width="4" filter="url(#glow)"/></g><rect x="60" y="60" width="150" height="6" fill="#d0d3dc" opacity=".9"/></svg>
