@@ -8,7 +8,7 @@ const out = process.argv[2];
     ['home-ar-desktop', '/', {width:1366,height:800}, 'ar'],
     ['home-en-desktop', '/?lang=en', {width:1366,height:800}, 'en'],
     ['shop-ar-mobile', '/shop', {width:390,height:844}, 'ar'],
-    ['product-en-desktop', '/shop/arc-blade?lang=en', {width:1366,height:800}, 'en'],
+    ['product-en-desktop', '/shop/92fs?lang=en', {width:1366,height:800}, 'en'],
   ];
   for (const [name, url, vp, lang] of jobs) {
     const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 1 });

@@ -5,7 +5,7 @@ const AR = /[\u0600-\u06FF]/;
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
   const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8000/shop/arc-blade'); await p.waitForSelector('h1');
+  await p.goto('http://localhost:8000/shop/92fs'); await p.waitForSelector('h1');
   ok(await p.evaluate(() => document.documentElement.lang + '/' + document.documentElement.dir) === 'ar/rtl', 'default = Arabic / RTL');
   await p.evaluate(() => { window.__marker = 42; });
   const h1ar = await p.textContent('h1');
@@ -22,7 +22,7 @@ const AR = /[\u0600-\u06FF]/;
   ok(/<html lang="en" dir="ltr">/.test(html), 'server renders saved language (cookie) on first byte');
   await p2.close();
   // completeness: EN must contain zero Arabic characters on every page; also while navigating via SPA
-  const routes = ['/', '/news', '/news/1', '/gang', '/shop', '/shop/voidline-railgun', '/join', '/missing-page'];
+  const routes = ['/', '/news', '/news/1', '/gang', '/shop', '/shop/rpg', '/join', '/missing-page'];
   for (const r of routes) {
     await p.goto('http://localhost:8000' + r); await p.waitForSelector('h1'); await p.waitForTimeout(500);
     const txt = await p.evaluate(() => document.body.innerText + ' ' + [...document.querySelectorAll('[aria-label],[placeholder],img[alt]')].map(e => e.getAttribute('aria-label') + ' ' + e.getAttribute('placeholder') + ' ' + e.getAttribute('alt')).join(' '));

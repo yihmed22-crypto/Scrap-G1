@@ -70,9 +70,9 @@ class TestPublic(Base):
         html = Client().req("GET", "/")[2].decode()
         for needle in ('rel="canonical"', 'hreflang="ar"', 'hreflang="en"', 'og:title', 'application/ld+json', '"Organization"'):
             self.assertIn(needle, html)
-        prod = Client().req("GET", "/shop/arc-blade?lang=en")[2].decode()
-        self.assertIn('"@type":"Product"', prod); self.assertIn("Arc Blade | SCRAP", prod)
-        self.assertIn("https://scrap.example/shop/arc-blade", prod)
+        prod = Client().req("GET", "/shop/92fs?lang=en")[2].decode()
+        self.assertIn('"@type":"Product"', prod); self.assertIn("92FS | SCRAP", prod)
+        self.assertIn("https://scrap.example/shop/92fs", prod)
 
     def test_404_status_noindex(self):
         s, _, body, _ = Client().req("GET", "/does-not-exist"); self.assertEqual(s, 404); self.assertIn("noindex", body.decode())
@@ -80,7 +80,7 @@ class TestPublic(Base):
 
     def test_sitemap_robots(self):
         sm = Client().req("GET", "/sitemap.xml")[2].decode()
-        self.assertIn("https://scrap.example/shop/arc-blade", sm); self.assertIn("hreflang", sm)
+        self.assertIn("https://scrap.example/shop/92fs", sm); self.assertIn("hreflang", sm)
         rb = Client().req("GET", "/robots.txt")[2].decode(); self.assertIn("Disallow: /admin", rb); self.assertIn("Sitemap: https://scrap.example/sitemap.xml", rb)
 
     def test_security_headers_and_hsts(self):

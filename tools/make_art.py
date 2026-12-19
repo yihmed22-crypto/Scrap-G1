@@ -323,8 +323,7 @@ def main():
     write("og-default.svg", og_svg())
     for slug, *_ in seed.MEMBERS:
         write(f"member-{slug}.svg", member_svg(slug, 0))
-    for p in seed.PRODUCTS:
-        write(f"item-{p[0]}.svg", item_svg(p[8], p[4]))
+    # shop item images are PNG cut-outs (public/assets/art/item-<slug>.png), not generated
     for i in range(1, 6):
         write(f"news-{i}.svg", news_svg(i))
     ok = raster(OUT / "og-default.svg", OUT / "og-default.png", 1200)
