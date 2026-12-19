@@ -77,6 +77,8 @@ CATEGORIES = [
     ("weapons", "الأسلحة", "Weapons", "gun"),
     ("explosives", "المتفجرات والذخيرة", "Explosives & Ammo", "bolt"),
     ("armor", "الدروع", "Armor", "shield"),
+    ("tools", "الأدوات", "Tools", "wheel"),
+    ("bags", "الحقائب", "Bags", "mask"),
 ]
 
 # slug, category, name_ar, name_en, rarity, price, (power, speed, range, control), featured, art kind,
@@ -142,6 +144,18 @@ PRODUCTS = [
     ("basic-helmet", "armor", "خوذة بسيطة", "Basic Helmet", "common", 900, (0, 0, 0, 0), 0, "png",
      "خوذة تحمي الرأس.",
      "A helmet that protects the head."),
+    ("advanced-lockpick", "tools", "أداة فتح الأقفال المتقدمة", "Advanced Lockpick", "rare", 4500, (0, 0, 0, 0), 0, "png",
+     "أداة متقدمة لفتح الأقفال.",
+     "An advanced tool for opening locks."),
+    ("first-aid-kit", "tools", "مجموعة الإسعافات الأولية", "First Aid Kit", "uncommon", 1800, (0, 0, 0, 0), 0, "png",
+     "حقيبة إسعافات أولية للعلاج السريع.",
+     "A first aid kit for quick healing."),
+    ("fluer", "tools", "فلوير", "Fluer", "common", 1000, (0, 0, 0, 0), 0, "png",
+     "أداة صغيرة تُستخدم داخل اللعبة.",
+     "A small in-game utility item."),
+    ("luggage-bag", "bags", "حقيبة الأمتعة", "Luggage Bag", "uncommon", 1500, (0, 0, 0, 0), 0, "png",
+     "حقيبة لحمل المزيد من الأغراض.",
+     "A bag for carrying more items."),
 ]
 
 # slug, title_ar, title_en, summary_ar, summary_en, body_ar, body_en, pinned, days_ago
