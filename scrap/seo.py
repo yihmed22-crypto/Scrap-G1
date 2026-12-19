@@ -67,8 +67,12 @@ def resolve(path: str):
         return path, None
     m = re.fullmatch(r"/news/(\d+)", path)
     if m:
-        row = db.one("SELECT * FROM news WHERE id=? AND published=1", (int(m.group(1)),))
+        row = db.one("SELECT * FROM news WHERE id=? AND published=1 AND publish_at<=?", (int(m.group(1)), int(time.time())))
         return ("news-item", row) if row else (None, None)
+    m = re.fullmatch(r"/p/([a-z0-9-]{1,60})", path)
+    if m:
+        row = db.one("SELECT * FROM pages WHERE slug=? AND published=1", (m.group(1),))
+        return ("page", row) if row else (None, None)
     m = re.fullmatch(r"/shop/([a-z0-9-]{1,60})", path)
     if m:
         row = db.one(
@@ -87,7 +91,7 @@ def render_shell(path: str, lang: str):
     """Build the HTML document for a route. Returns (status, html)."""
     kind, data = resolve(path)
     settings = resources.get_settings()
-    brand = config.SITE_NAME
+    brand = _setting(settings, "site_name", "en") or config.SITE_NAME
     site_desc = _setting(settings, "seo_description", lang) or DEFAULT_DESC[lang]
     og_image = _abs(_setting(settings, "og_image", "en")) or config.SITE_URL + "/assets/art/og-default.png"
     status, robots = 200, "index,follow,max-image-preview:large"
@@ -119,6 +123,11 @@ def render_shell(path: str, lang: str):
             "dateModified": datetime.fromtimestamp(data["updated_at"], timezone.utc).isoformat(),
             "inLanguage": lang, "publisher": {"@type": "Organization", "name": brand},
         })
+    elif kind == "page":
+        title = f"{data['title_' + lang] or data['title_en']} | {brand}"
+        desc = _clip(data["body_" + lang] or data["body_en"]) or site_desc
+        if data["image"]:
+            og_image = _abs(data["image"])
     elif kind == "product":
         name = data["name_" + lang] or data["name_en"]
         title = f"{name} | {brand}"
@@ -160,7 +169,9 @@ def render_shell(path: str, lang: str):
     accent = _setting(settings, "accent_color", "en")
     accent = accent if resources.COLOR_RE.match(accent or "") else "#e10a22"
     boot = {"settings": settings, "categories": db.query(
-        "SELECT id, slug, name_ar, name_en, icon FROM categories ORDER BY sort_order, id")}
+        "SELECT id, slug, name_ar, name_en, icon FROM categories ORDER BY sort_order, id"),
+        "menu_pages": db.query("SELECT slug,title_ar,title_en FROM pages WHERE published=1 AND in_menu=1 "
+                               "ORDER BY sort_order, id")}
 
     out = _template()
     for key, val in {
@@ -180,7 +191,9 @@ def _iso(ts):
 
 def sitemap_xml() -> str:
     entries = [(p, None) for p in STATIC_PAGES]
-    for r in db.query("SELECT id, updated_at FROM news WHERE published=1 ORDER BY id"):
+    for r in db.query("SELECT slug, updated_at FROM pages WHERE published=1 ORDER BY id"):
+        entries.append((f"/p/{r['slug']}", r["updated_at"]))
+    for r in db.query("SELECT id, updated_at FROM news WHERE published=1 AND publish_at<=? ORDER BY id", (int(time.time()),)):
         entries.append((f"/news/{r['id']}", r["updated_at"]))
     for r in db.query("SELECT slug, created_at FROM products WHERE active=1 ORDER BY id"):
         entries.append((f"/shop/{r['slug']}", r["created_at"]))

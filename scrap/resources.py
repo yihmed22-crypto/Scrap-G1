@@ -196,6 +196,7 @@ NEWS = Resource(
         "body_ar": F("long", max=20000), "body_en": F("long", max=20000),
         "image": F("image", max=300),
         "pinned": F("bool"), "published": F("bool", default=1),
+        "publish_at": F("int", lo=0, hi=4_102_444_800),
     },
     "pinned DESC, created_at DESC", ("title_ar", "title_en"), ("created_at", "updated_at"),
 )
@@ -246,10 +247,53 @@ APPLICATIONS = Resource(
     "created_at DESC", ("gamertag", "discord"), (),
 )
 
-ALL = (NEWS, MEMBERS, CATEGORIES, PRODUCTS, APPLICATIONS)
+RESERVED_SLUGS = {"news", "gang", "shop", "join", "admin", "api", "assets", "uploads", "p", "robots", "sitemap"}
+VIDEO_RE = re.compile(r"^https://(www\.)?(youtube\.com/watch\?v=|youtu\.be/|youtube\.com/embed/|vimeo\.com/|player\.vimeo\.com/video/)[A-Za-z0-9_\-/?=&.]+$|^(/uploads|/assets)/[A-Za-z0-9_./-]+\.(mp4|webm)$|^https://[^\s<>\"']+\.(mp4|webm)$", re.I)
+
+
+class _Video(F):
+    def clean(self, name, value):
+        v = super().clean(name, value)
+        if v and not VIDEO_RE.match(v):
+            raise ApiError(400, "invalid_url", field=name)
+        return v
+
+
+class _PageSlug(F):
+    def clean(self, name, value):
+        v = super().clean(name, value)
+        if v in RESERVED_SLUGS:
+            raise ApiError(400, "reserved_slug", field=name)
+        return v
+
+
+PAGES = Resource(
+    "pages", "pages",
+    {
+        "slug": _PageSlug("slug", max=60),
+        "title_ar": F("text", True, 200), "title_en": F("text", True, 200),
+        "body_ar": F("long", max=40000), "body_en": F("long", max=40000),
+        "image": F("image", max=300), "video_url": _Video("text", max=300),
+        "published": F("bool", default=1), "in_menu": F("bool"),
+        "sort_order": F("int", lo=0, hi=9999),
+    },
+    "sort_order ASC, id ASC", ("title_ar", "title_en", "slug"), ("created_at", "updated_at"), "title_en",
+)
+
+ORDERS = Resource(
+    "orders", "orders",
+    {
+        "status": F("enum", choices=("new", "processing", "done", "cancelled"), default="new"),
+        "ticket_url": F("url", max=300),
+        "admin_note": F("long", max=1000),
+    },
+    "created_at DESC", ("buyer", "discord", "product_name_en", "product_name_ar"), (),
+)
+
+ALL = (NEWS, MEMBERS, CATEGORIES, PRODUCTS, APPLICATIONS, PAGES, ORDERS)
 BY_NAME = {r.name: r for r in ALL}
 # Applications are created only through the public form; admins can only change status / delete.
-READ_ONLY_CREATE = {"applications"}
+READ_ONLY_CREATE = {"applications", "orders"}
 
 
 # ------------------------------------------------------------------ settings
@@ -286,35 +330,123 @@ SETTINGS = {
     "smoke_intensity": (PLAIN, F("int", lo=0, hi=100, default=60)),
     "glow_intensity": (PLAIN, F("int", lo=0, hi=100, default=60)),
     "accent_color": (PLAIN, F("color", max=7)),
+    # design / site identity
+    "site_name": (PLAIN, F("text", max=30)),
+    "bg_color": (PLAIN, F("color", max=7)), "text_color": (PLAIN, F("color", max=7)),
+    "accent2_color": (PLAIN, F("color", max=7)),
+    "font_ar": (PLAIN, F("enum", choices=("cairo", "system", "serif"))),
+    "font_en": (PLAIN, F("enum", choices=("rajdhani", "inter", "system", "mono"))),
+    "content_width": (PLAIN, F("int", lo=900, hi=1500, default=1200)),
+    "home_sections": (PLAIN, F("text", max=120)),
+    "nav_items": (PLAIN, F("text", max=120)),
+    # editable labels / buttons
+    "nav_home": (LANG, F("text", max=30)), "nav_news": (LANG, F("text", max=30)),
+    "nav_gang": (LANG, F("text", max=30)), "nav_shop": (LANG, F("text", max=30)),
+    "nav_join": (LANG, F("text", max=30)),
+    "btn_hero_join": (LANG, F("text", max=40)), "btn_hero_shop": (LANG, F("text", max=40)),
+    "btn_discord": (LANG, F("text", max=40)), "btn_order": (LANG, F("text", max=40)),
+    # announcement bar
+    "announce_on": (PLAIN, F("bool")), "announce_text": (LANG, F("text", max=200)),
+    "announce_url": (PLAIN, F("url", max=300)),
+    # shop orders
+    "orders_enabled": (PLAIN, F("bool", default=1)),
+    "shop_confirm_text": (LANG, F("long", max=400)),
 }
+DESIGN_KEYS = {"bg_color", "text_color", "accent_color", "accent2_color", "font_ar", "font_en",
+               "content_width", "home_sections", "nav_items", "smoke_intensity", "glow_intensity",
+               "logo_image", "page_bg_image", "hero_image", "site_name", "announce_on", "announce_text",
+               "announce_url"}
+HOME_SECTIONS = ("hero", "about", "crew", "news", "shop", "cta")
+NAV_ITEMS = ("home", "news", "gang", "shop", "join")
 
 
-def get_settings():
+def normalize_order(value, allowed, name):
+    """'hero:1,about:0' -> canonical string with every allowed name exactly once (missing ones appended visible)."""
+    seen, out = set(), []
+    for part in [p for p in (value or "").split(",") if p.strip()]:
+        key, _, flag = part.strip().partition(":")
+        if key not in allowed or key in seen or flag not in ("", "0", "1"):
+            raise ApiError(400, "invalid_field", field=name)
+        seen.add(key)
+        out.append(f"{key}:{flag or '1'}")
+    out += [f"{k}:1" for k in allowed if k not in seen]
+    return ",".join(out)
+
+
+def get_settings(draft=False):
     out = {}
     for row in db.query("SELECT key, value_ar, value_en FROM settings"):
         if row["key"] in SETTINGS:
             out[row["key"]] = {"ar": row["value_ar"], "en": row["value_en"]}
+    if draft:
+        for row in db.query("SELECT key, value_ar, value_en FROM settings_draft"):
+            if row["key"] in SETTINGS:
+                out[row["key"]] = {"ar": row["value_ar"], "en": row["value_en"]}
     return out
 
 
+def _clean_setting(key, val):
+    kind, field = SETTINGS[key]
+    if kind == LANG:
+        if not isinstance(val, dict):
+            raise ApiError(400, "invalid_field", field=key)
+        return field.clean(key, val.get("ar", "")), field.clean(key, val.get("en", ""))
+    if isinstance(val, dict):
+        val = val.get("en", "")
+    if key == "home_sections":
+        v = normalize_order(str(val or ""), HOME_SECTIONS, key)
+    elif key == "nav_items":
+        v = normalize_order(str(val or ""), NAV_ITEMS, key)
+    else:
+        v = str(field.clean(key, val))
+    return v, v
+
+
 def save_settings(data):
+    """Validate and store as DRAFT. Nothing changes on the live site until publish_settings()."""
     if not isinstance(data, dict):
         raise ApiError(400, "invalid_body")
+    cleaned = {}
+    for key, val in data.items():
+        if key not in SETTINGS:
+            raise ApiError(400, "invalid_field", field=key)
+        cleaned[key] = _clean_setting(key, val)
     with db.tx():
-        for key, val in data.items():
-            if key not in SETTINGS:
-                raise ApiError(400, "invalid_field", field=key)
-            kind, field = SETTINGS[key]
-            if kind == LANG:
-                if not isinstance(val, dict):
-                    raise ApiError(400, "invalid_field", field=key)
-                ar, en = field.clean(key, val.get("ar", "")), field.clean(key, val.get("en", ""))
-            else:
-                if isinstance(val, dict):
-                    val = val.get("en", "")
-                ar = en = str(field.clean(key, val))
+        for key, (ar, en) in cleaned.items():
+            db.execute(
+                "INSERT INTO settings_draft(key,value_ar,value_en) VALUES(?,?,?) "
+                "ON CONFLICT(key) DO UPDATE SET value_ar=excluded.value_ar, value_en=excluded.value_en",
+                (key, ar, en))
+        # drop draft rows identical to the published value so "pending" is accurate
+        for key in cleaned:
+            db.execute(
+                "DELETE FROM settings_draft WHERE key=? AND EXISTS (SELECT 1 FROM settings s WHERE s.key=settings_draft.key "
+                "AND s.value_ar=settings_draft.value_ar AND s.value_en=settings_draft.value_en)", (key,))
+            if not db.scalar("SELECT 1 FROM settings WHERE key=?", (key,)) and cleaned[key] == ("", ""):
+                db.execute("DELETE FROM settings_draft WHERE key=?", (key,))
+
+
+def pending_keys():
+    return [r["key"] for r in db.query("SELECT key FROM settings_draft ORDER BY key")]
+
+
+def publish_settings():
+    """Copy draft -> live. Returns (before, after) maps for the audit log."""
+    before, after = {}, {}
+    with db.tx():
+        for row in db.query("SELECT key, value_ar, value_en FROM settings_draft"):
+            old = db.one("SELECT value_ar, value_en FROM settings WHERE key=?", (row["key"],))
+            before[row["key"]] = old
+            after[row["key"]] = {"value_ar": row["value_ar"], "value_en": row["value_en"]}
             db.execute(
                 "INSERT INTO settings(key,value_ar,value_en) VALUES(?,?,?) "
                 "ON CONFLICT(key) DO UPDATE SET value_ar=excluded.value_ar, value_en=excluded.value_en",
-                (key, ar, en),
-            )
+                (row["key"], row["value_ar"], row["value_en"]))
+        db.execute("DELETE FROM settings_draft")
+    return before, after
+
+
+def discard_draft():
+    n = db.scalar("SELECT COUNT(*) FROM settings_draft")
+    db.execute("DELETE FROM settings_draft")
+    return n

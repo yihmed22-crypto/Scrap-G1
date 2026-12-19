@@ -98,6 +98,78 @@ CREATE TABLE IF NOT EXISTS media(
   created_at INTEGER NOT NULL
 );
 """
+SCHEMA += """
+CREATE TABLE IF NOT EXISTS roles(
+  id INTEGER PRIMARY KEY,
+  name_ar TEXT NOT NULL, name_en TEXT NOT NULL,
+  permissions TEXT NOT NULL DEFAULT '[]',
+  is_system INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS audit_log(
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER, username TEXT NOT NULL DEFAULT '',
+  action TEXT NOT NULL, entity TEXT NOT NULL, entity_id TEXT NOT NULL DEFAULT '',
+  label TEXT NOT NULL DEFAULT '',
+  before TEXT, after TEXT,
+  undone INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_audit_time ON audit_log(created_at);
+CREATE TABLE IF NOT EXISTS settings_draft(
+  key TEXT PRIMARY KEY,
+  value_ar TEXT NOT NULL DEFAULT '',
+  value_en TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS private_settings(
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS pages(
+  id INTEGER PRIMARY KEY,
+  slug TEXT NOT NULL UNIQUE,
+  title_ar TEXT NOT NULL, title_en TEXT NOT NULL,
+  body_ar TEXT NOT NULL DEFAULT '', body_en TEXT NOT NULL DEFAULT '',
+  image TEXT NOT NULL DEFAULT '',
+  video_url TEXT NOT NULL DEFAULT '',
+  published INTEGER NOT NULL DEFAULT 1,
+  in_menu INTEGER NOT NULL DEFAULT 0,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS orders(
+  id INTEGER PRIMARY KEY,
+  product_id INTEGER,
+  product_name_ar TEXT NOT NULL DEFAULT '', product_name_en TEXT NOT NULL DEFAULT '',
+  price INTEGER NOT NULL DEFAULT 0,
+  qty INTEGER NOT NULL DEFAULT 1,
+  buyer TEXT NOT NULL, discord TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'new',
+  ticket_url TEXT NOT NULL DEFAULT '',
+  admin_note TEXT NOT NULL DEFAULT '',
+  lang TEXT NOT NULL DEFAULT 'ar',
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status, created_at);
+CREATE TABLE IF NOT EXISTS visits_daily(
+  day TEXT PRIMARY KEY, views INTEGER NOT NULL DEFAULT 0, uniques INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS visit_seen(
+  day TEXT NOT NULL, h TEXT NOT NULL, PRIMARY KEY(day, h)
+);
+CREATE TABLE IF NOT EXISTS page_hits(
+  day TEXT NOT NULL, path TEXT NOT NULL, views INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day, path)
+);
+"""
+
+
+def _migrate(c):
+    def cols(t):
+        return {r["name"] for r in c.execute(f"PRAGMA table_info({t})").fetchall()}
+    if "role_id" not in cols("users"):
+        c.execute("ALTER TABLE users ADD COLUMN role_id INTEGER")
+    if "publish_at" not in cols("news"):
+        c.execute("ALTER TABLE news ADD COLUMN publish_at INTEGER NOT NULL DEFAULT 0")
 
 
 def conn() -> sqlite3.Connection:
@@ -115,6 +187,7 @@ def conn() -> sqlite3.Connection:
 
 def init():
     conn().executescript(SCHEMA)
+    _migrate(conn())
 
 
 def query(sql, args=()):

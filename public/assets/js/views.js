@@ -1,9 +1,31 @@
 /* Page views. Each view returns { title, desc?, node } and is re-run when the language changes. */
 import { h, icon, safeUrl, safeImg } from './util.js';
 import * as api from './api.js';
-import { t, L, S, getLang, fmtDate, fmtNum, errorText } from './i18n.js';
+import { t, L, S, getLang, fmtDate, fmtNum, errorText, addStrings } from './i18n.js';
 
-export const shared = { settings: {}, categories: [] };
+export const shared = { settings: {}, categories: [], menuPages: [] };
+
+addStrings({
+  ar: { 'order.title': 'اطلب هذا العنصر', 'order.buyer': 'اسمك في اللعبة', 'order.discord': 'حساب ديسكورد', 'order.qty': 'الكمية', 'order.note': 'ملاحظة (اختياري)',
+    'order.submit': 'إرسال الطلب', 'order.sending': 'جارٍ الإرسال…', 'order.success': 'وصل طلبك! سنفتح لك تذكرة على ديسكورد ونتواصل معك.', 'product.order': 'اطلب الآن',
+    'err.orders_disabled': 'الطلبات متوقفة حاليًا.', 'page.back': 'الرئيسية' },
+  en: { 'order.title': 'Order this item', 'order.buyer': 'Your in-game name', 'order.discord': 'Discord handle', 'order.qty': 'Quantity', 'order.note': 'Note (optional)',
+    'order.submit': 'Send order', 'order.sending': 'Sending…', 'order.success': "Order received! We'll open a Discord ticket and contact you.", 'product.order': 'Order now',
+    'err.orders_disabled': 'Orders are currently paused.', 'page.back': 'Home' },
+});
+export const SECTION_DEFAULT = ['hero', 'about', 'crew', 'news', 'shop', 'cta'];
+export const NAV_DEFAULT = ['home', 'news', 'gang', 'shop', 'join'];
+/* "a:1,b:0" -> [{key,on}] with every default key present exactly once */
+export function parseOrder(str, defaults) {
+  const out = [], seen = new Set();
+  for (const part of String(str || '').split(',')) {
+    const [k, f] = part.trim().split(':');
+    if (defaults.includes(k) && !seen.has(k)) { seen.add(k); out.push({ key: k, on: f !== '0' }); }
+  }
+  for (const k of defaults) if (!seen.has(k)) out.push({ key: k, on: true });
+  return out;
+}
+const lab = (st, key, fallback) => S(st, key) || fallback;
 
 const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
 const rk = (r) => (RARITIES.includes(r) ? r : 'common');
@@ -105,8 +127,8 @@ async function home() {
       h('h1', { class: 'hero-title glitch hero-in', 'data-text': title, style: { '--d': '160ms' } }, title),
       h('p', { class: 'lead hero-in', style: { '--d': '280ms' } }, S(st, 'hero_subtitle')),
       h('div', { class: 'cta-row hero-in', style: { '--d': '400ms' } },
-        link('/join', { class: 'btn btn-primary btn-lg' }, h('span', null, t('home.cta.join')), icon('arrow', 'arrow')),
-        link('/shop', { class: 'btn btn-ghost btn-lg' }, h('span', null, t('home.cta.shop')))),
+        link('/join', { class: 'btn btn-primary btn-lg' }, h('span', null, lab(st, 'btn_hero_join', t('home.cta.join'))), icon('arrow', 'arrow')),
+        link('/shop', { class: 'btn btn-ghost btn-lg' }, h('span', null, lab(st, 'btn_hero_shop', t('home.cta.shop'))))),
       stats.length ? h('dl', { class: 'hero-stats hero-in', style: { '--d': '520ms' } }, stats.map((s) =>
         h('div', { class: 'hero-stat' },
           h('dd', { class: 'num', ...(s.v ? { 'data-count': s.v.n, 'data-pre': s.v.pre, 'data-post': s.v.post } : {}) }, s.raw),
@@ -140,10 +162,10 @@ async function home() {
   const cta = h('section', { class: 'section container' }, h('div', { class: 'cta-banner reveal' },
     h('div', null, h('h2', { class: 'section-title' }, S(st, 'join_title')), h('p', null, S(st, 'join_text'))),
     h('div', { class: 'cta-row' },
-      link('/join', { class: 'btn btn-primary btn-lg' }, h('span', null, t('home.cta.join')), icon('arrow', 'arrow')),
-      joinUrl ? h('a', { class: 'btn btn-ghost btn-lg', href: joinUrl, target: '_blank', rel: 'noopener noreferrer' }, icon('discord'), h('span', null, t('join.discordBtn'))) : null)));
+      link('/join', { class: 'btn btn-primary btn-lg' }, h('span', null, lab(st, 'btn_hero_join', t('home.cta.join'))), icon('arrow', 'arrow')),
+      joinUrl ? h('a', { class: 'btn btn-ghost btn-lg', href: joinUrl, target: '_blank', rel: 'noopener noreferrer' }, icon('discord'), h('span', null, lab(st, 'btn_discord', t('join.discordBtn')))) : null)));
 
-  return { home: true, title: S(st, 'site_tagline'), desc: S(st, 'seo_description'), node: h('div', null, hero, about, crew, newsSec, shopSec, cta) };
+  return { home: true, title: S(st, 'site_tagline'), desc: S(st, 'seo_description'), node: h('div', null, ...parseOrder(S(st, 'home_sections'), SECTION_DEFAULT).filter((x) => x.on).map((x) => ({ hero, about, crew, news: newsSec, shop: shopSec, cta })[x.key])) };
 }
 
 /* ------------------------------------------------------------------- news */
@@ -264,6 +286,37 @@ async function shop({ url }) {
         h('div', { class: 'shop-meta' }, count, h('p', { class: 'fineprint' }, t('shop.notice'))), grid)) };
 }
 
+function orderBlock(p) {
+  const st = shared.settings;
+  if (S(st, 'orders_enabled') === '0') return h('div', { class: 'cta-row' }, link('/join', { class: 'btn btn-primary btn-lg' }, h('span', null, t('product.get')), icon('arrow', 'arrow')));
+  const err = h('p', { class: 'form-error', role: 'alert', hidden: true });
+  const btn = h('button', { class: 'btn btn-primary btn-lg', type: 'submit' }, h('span', null, t('order.submit')));
+  const f = (id, label, input) => h('div', { class: 'field' }, h('label', { for: id }, label), input);
+  const form = h('form', { class: 'order-panel panel', novalidate: true, hidden: true },
+    h('h2', { class: 'box-title' }, t('order.title')),
+    f('o-buyer', t('order.buyer'), h('input', { class: 'input', id: 'o-buyer', name: 'buyer', required: true, minlength: 2, maxlength: 60, autocomplete: 'nickname' })),
+    f('o-dc', t('order.discord'), h('input', { class: 'input', id: 'o-dc', name: 'discord', maxlength: 60, autocomplete: 'off' })),
+    f('o-qty', t('order.qty'), h('input', { class: 'input', id: 'o-qty', name: 'qty', type: 'number', min: 1, max: 99, value: 1 })),
+    f('o-note', t('order.note'), h('textarea', { class: 'input', id: 'o-note', name: 'note', rows: 3, maxlength: 500 })),
+    h('div', { class: 'hp', 'aria-hidden': 'true' }, h('label', null, 'Website', h('input', { name: 'website', tabindex: '-1', autocomplete: 'off' }))),
+    err, btn);
+  const open = h('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: () => { form.hidden = !form.hidden; if (!form.hidden) form.buyer.focus(); } },
+    h('span', null, lab(st, 'btn_order', t('product.order'))), icon('arrow', 'arrow'));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form));
+    if (!d.buyer || d.buyer.trim().length < 2) { err.textContent = t('err.required_field'); err.hidden = false; form.buyer.focus(); return; }
+    err.hidden = true; btn.disabled = true; btn.firstChild.textContent = t('order.sending');
+    try {
+      await api.post('/api/orders', { ...d, product: p.slug, lang: getLang() });
+      const url = safeUrl(S(st, 'url_discord'));
+      form.replaceWith(h('div', { class: 'panel success', role: 'status' }, icon('check'), h('p', null, S(st, 'shop_confirm_text') || t('order.success')),
+        url ? h('a', { class: 'btn btn-ghost', href: url, target: '_blank', rel: 'noopener noreferrer' }, icon('discord'), h('span', null, lab(st, 'btn_discord', t('join.discordBtn')))) : null));
+    } catch (ex) { err.textContent = errorText(ex); err.hidden = false; btn.disabled = false; btn.firstChild.textContent = t('order.submit'); }
+  });
+  return h('div', { class: 'order-block' }, h('div', { class: 'cta-row' }, open), form);
+}
+
 async function product({ params }) {
   const { item: p, related } = await api.get(`/api/products/${params[0]}`);
   const r = rk(p.rarity), name = L(p, 'name'), img = safeImg(p.image);
@@ -279,7 +332,7 @@ async function product({ params }) {
       h('div', { class: 'price price-lg' }, icon('coin'), h('strong', null, fmtNum(p.price)), h('small', null, t('common.currency'))),
       h('p', { class: 'lead' }, L(p, 'desc')),
       statBars(p),
-      h('div', { class: 'cta-row' }, link('/join', { class: 'btn btn-primary btn-lg' }, h('span', null, t('product.get')), icon('arrow', 'arrow'))),
+      orderBlock(p),
       h('dl', { class: 'facts' },
         h('div', null, h('dt', null, t('product.category')), h('dd', null, catName(p))),
         h('div', null, h('dt', null, t('product.rarity')), h('dd', { class: 'rarity-text' }, t('rarity.' + r)))))),
@@ -320,6 +373,39 @@ async function join() {
   return { title: t('nav.join'), desc: S(st, 'join_text'), node: h('div', null, pageHead(t('join.title'), t('join.lead')), h('section', { class: 'container section-tight' }, wrap)) };
 }
 
+/* -------------------------------------------------------------- custom pages */
+function embedFor(url) {
+  let m;
+  if ((m = /^https:\/\/(?:www\.)?youtube\.com\/watch\?v=([\w-]{6,20})/.exec(url)) || (m = /^https:\/\/youtu\.be\/([\w-]{6,20})/.exec(url)) || (m = /^https:\/\/(?:www\.)?youtube\.com\/embed\/([\w-]{6,20})/.exec(url)))
+    return h('iframe', { src: `https://www.youtube-nocookie.com/embed/${m[1]}`, loading: 'lazy', allowfullscreen: true, title: 'video', referrerpolicy: 'strict-origin-when-cross-origin' });
+  if ((m = /^https:\/\/(?:player\.)?vimeo\.com\/(?:video\/)?(\d+)/.exec(url))) return h('iframe', { src: `https://player.vimeo.com/video/${m[1]}`, loading: 'lazy', allowfullscreen: true, title: 'video' });
+  if (/\.(mp4|webm)$/i.test(url)) return h('video', { src: url, controls: true, preload: 'metadata' });
+  return null;
+}
+
+function renderBody(text) {
+  return String(text || '').split(/\n{2,}/).map((b) => b.trim()).filter(Boolean).map((b) => {
+    let m;
+    if ((m = /^##\s+(.+)$/.exec(b))) return h('h2', null, m[1]);
+    if ((m = /^!\[([^\]]*)\]\(([^)\s]+)\)$/.exec(b)) && safeImg(m[2])) return h('figure', { class: 'article-cover' }, h('img', { src: m[2], alt: m[1], loading: 'lazy' }));
+    if ((m = /^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/.exec(b)) && safeUrl(m[2])) return h('p', null, h('a', { href: m[2], target: '_blank', rel: 'noopener noreferrer' }, m[1]));
+    return h('p', null, b);
+  });
+}
+
+async function customPage({ params }) {
+  const p = await api.get(`/api/pages/${params[0]}`);
+  const img = safeImg(p.image), video = p.video_url ? embedFor(p.video_url) : null;
+  const body = L(p, 'body');
+  return { title: L(p, 'title'), desc: body.replace(/\s+/g, ' ').slice(0, 160),
+    node: h('div', null, h('article', { class: 'container article' },
+      link('/', { class: 'back-link' }, icon('arrow', 'arrow arrow-back'), t('page.back')),
+      h('h1', { class: 'page-title' }, L(p, 'title')),
+      img ? h('figure', { class: 'article-cover' }, h('img', { src: img, alt: '', decoding: 'async' })) : null,
+      video ? h('div', { class: 'video-frame' }, video) : null,
+      h('div', { class: 'prose' }, renderBody(body)))) };
+}
+
 /* --------------------------------------------------------------------- 404 */
 export function notFound() {
   return { status: 404, title: t('e404.title'), node: h('section', { class: 'container notfound' },
@@ -331,7 +417,7 @@ export function notFound() {
 const ROUTES = [
   [/^\/$/, home, '/'], [/^\/news$/, newsList, '/news'], [/^\/news\/(\d+)$/, newsItem, '/news'],
   [/^\/gang$/, gang, '/gang'], [/^\/shop$/, shop, '/shop'], [/^\/shop\/([a-z0-9-]+)$/, product, '/shop'],
-  [/^\/join$/, join, '/join'],
+  [/^\/join$/, join, '/join'], [/^\/p\/([a-z0-9-]+)$/, customPage, '/p'],
 ];
 
 export function match(path) {

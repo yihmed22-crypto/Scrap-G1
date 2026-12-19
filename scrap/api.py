@@ -7,7 +7,7 @@ import time
 from http.cookies import SimpleCookie
 from urllib.parse import parse_qs, urlparse
 
-from . import config, db, media, resources, security
+from . import cms, config, db, media, resources, security
 from .resources import ApiError
 
 COOKIE = "scrap_sid"
@@ -96,11 +96,11 @@ def public_json(req, data):
 ROUTES = []
 
 
-def route(method, pattern, auth=False, owner=False):
+def route(method, pattern, auth=False, owner=False, perm=None):
     rx = re.compile("^" + re.sub(r"<(\w+)>", r"(?P<\1>[^/]+)", pattern) + "$")
 
     def deco(fn):
-        ROUTES.append((method, rx, fn, auth, owner))
+        ROUTES.append((method, rx, fn, auth, owner, perm))
         return fn
     return deco
 
@@ -114,7 +114,7 @@ def check_origin(req):
 def dispatch(req):
     try:
         matched = False
-        for method, rx, fn, auth, owner in ROUTES:
+        for method, rx, fn, auth, owner, perm in ROUTES:
             m = rx.match(req.path)
             if not m:
                 continue
@@ -133,6 +133,9 @@ def dispatch(req):
                         raise ApiError(403, "bad_csrf")
                 if owner and s["role"] != "owner":
                     raise ApiError(403, "forbidden")
+                s["perms"] = cms.perms_for(s)
+                if perm:
+                    cms.need(req, *((perm,) if isinstance(perm, str) else perm))
                 if s["must_change"] and req.path not in (
                         "/api/admin/password", "/api/admin/me", "/api/admin/logout"):
                     raise ApiError(403, "password_change_required")
@@ -168,9 +171,19 @@ def categories_public():
     return db.query("SELECT id, slug, name_ar, name_en, icon FROM categories ORDER BY sort_order, id")
 
 
+def menu_pages():
+    return db.query("SELECT slug,title_ar,title_en FROM pages WHERE published=1 AND in_menu=1 "
+                    "ORDER BY sort_order, id")
+
+
+def boot_payload(draft=False):
+    return {"settings": resources.get_settings(draft), "categories": categories_public(),
+            "menu_pages": menu_pages()}
+
+
 @route("GET", "/api/boot")
 def boot(req):
-    return public_json(req, {"settings": resources.get_settings(), "categories": categories_public()})
+    return public_json(req, boot_payload())
 
 
 def _excerpt(summary, body):
@@ -189,6 +202,9 @@ def _news_item(r, full=False):
     return out
 
 
+PUB_NEWS = "published=1 AND publish_at<=CAST(strftime('%s','now') AS INTEGER)"
+
+
 def _int(v, default, lo, hi):
     try:
         return max(lo, min(hi, int(v)))
@@ -200,15 +216,15 @@ def _int(v, default, lo, hi):
 def news_list(req):
     limit, offset = _int(req.query.get("limit"), 9, 1, 50), _int(req.query.get("offset"), 0, 0, 100000)
     rows = db.query(
-        "SELECT * FROM news WHERE published=1 ORDER BY pinned DESC, created_at DESC LIMIT ? OFFSET ?",
+        f"SELECT * FROM news WHERE {PUB_NEWS} ORDER BY pinned DESC, created_at DESC LIMIT ? OFFSET ?",
         (limit, offset))
-    total = db.scalar("SELECT COUNT(*) FROM news WHERE published=1")
+    total = db.scalar(f"SELECT COUNT(*) FROM news WHERE {PUB_NEWS}")
     return public_json(req, {"items": [_news_item(r) for r in rows], "total": total})
 
 
 @route("GET", "/api/news/<id>")
 def news_detail(req, id):
-    row = db.one("SELECT * FROM news WHERE id=? AND published=1", (_int(id, 0, 0, 10 ** 9),))
+    row = db.one(f"SELECT * FROM news WHERE id=? AND {PUB_NEWS}", (_int(id, 0, 0, 10 ** 9),))
     if not row:
         raise ApiError(404, "not_found")
     return public_json(req, _news_item(row, full=True))
@@ -293,12 +309,39 @@ def join(req):
     db.execute(
         "INSERT INTO applications(gamertag,discord,message,lang,ip_hash,created_at) VALUES(?,?,?,?,?,?)",
         (gamertag, discord, message, lang, security.ip_hash(req.ip), int(time.time())))
+    cms.notify_application({"gamertag": gamertag, "discord": discord})
+    return {"ok": True}
+
+
+@route("GET", "/api/pages/<slug>")
+def page_detail(req, slug):
+    row = db.one("SELECT slug,title_ar,title_en,body_ar,body_en,image,video_url,updated_at FROM pages "
+                 "WHERE slug=? AND published=1", (slug[:60],))
+    if not row:
+        raise ApiError(404, "not_found")
+    return public_json(req, row)
+
+
+@route("POST", "/api/orders")
+def order_create(req):
+    data = req.json()
+    if str(data.get("website", "")).strip():
+        return {"ok": True}
+    o = cms.create_order(req.ip, data)
+    return {"ok": True, "id": o["id"]}
+
+
+@route("POST", "/api/hit")
+def hit(req):
+    if security.limiter.hit("hit:" + req.ip, 120, 60):
+        cms.record_hit(req.ip, req.header("User-Agent"), str(req.json().get("path", "")))
     return {"ok": True}
 
 
 # ------------------------------------------------------------- admin: auth
 def _user_payload(s, csrf=True):
-    out = {"username": s["username"], "role": s["role"], "must_change": bool(s["must_change"])}
+    out = {"username": s["username"], "role": s["role"], "must_change": bool(s["must_change"]),
+           "perms": s.get("perms") or cms.perms_for(s)}
     if csrf:
         out["csrf"] = s["csrf"]
     return out
@@ -331,7 +374,8 @@ def login(req):
     db.execute("UPDATE users SET failed_attempts=0, locked_until=0, last_login=? WHERE id=?", (now, user["id"]))
     security.purge_expired()
     token, csrf = security.create_session(user["id"], req.ip, req.header("User-Agent"))
-    s = {"username": user["username"], "role": user["role"], "must_change": user["must_change"], "csrf": csrf}
+    s = {"username": user["username"], "role": user["role"], "must_change": user["must_change"], "csrf": csrf,
+         "user_id": user["id"]}
     return respond(_user_payload(s), 200, [("Set-Cookie", cookie_header(token, secure=req.secure))])
 
 
@@ -343,6 +387,7 @@ def logout(req):
 
 @route("GET", "/api/admin/me", auth=True)
 def me(req):
+    req.session["perms"] = cms.perms_for(req.session)
     return respond(_user_payload(req.session), 200, [("Cache-Control", "no-store")])
 
 
@@ -369,7 +414,7 @@ USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,32}$")
 
 @route("GET", "/api/admin/users", auth=True, owner=True)
 def users_list(req):
-    return {"items": db.query("SELECT id,username,role,must_change,created_at,last_login FROM users ORDER BY id")}
+    return {"items": db.query("SELECT id,username,role,role_id,must_change,created_at,last_login FROM users ORDER BY id")}
 
 
 @route("POST", "/api/admin/users", auth=True, owner=True)
@@ -382,21 +427,43 @@ def users_create(req):
         raise ApiError(400, "weak_password")
     if db.scalar("SELECT 1 FROM users WHERE username=?", (username,)):
         raise ApiError(409, "username_taken")
-    id_ = db.execute("INSERT INTO users(username,password_hash,role,must_change,created_at) VALUES(?,?,?,?,?)",
-                     (username, security.hash_password(pw), "admin", 1, int(time.time())))
+    role_id = _role_id(d.get("role_id"))
+    id_ = db.execute("INSERT INTO users(username,password_hash,role,role_id,must_change,created_at) VALUES(?,?,?,?,?,?)",
+                     (username, security.hash_password(pw), "admin", role_id, 1, int(time.time())))
+    cms.log(req.session, "create", "users", id_, username)
     return {"id": id_}
+
+
+def _role_id(v):
+    if v in (None, "", 0):
+        return None
+    rid = _int(v, 0, 0, 10 ** 9)
+    if not db.scalar("SELECT 1 FROM roles WHERE id=?", (rid,)):
+        raise ApiError(400, "invalid_field", field="role_id")
+    return rid
 
 
 @route("PUT", "/api/admin/users/<id>", auth=True, owner=True)
 def users_reset(req, id):
-    uid, pw = _int(id, 0, 0, 10 ** 9), str(req.json().get("password", ""))
-    if not db.scalar("SELECT 1 FROM users WHERE id=?", (uid,)):
+    d = req.json()
+    uid, pw = _int(id, 0, 0, 10 ** 9), str(d.get("password", ""))
+    target = db.one("SELECT username, role FROM users WHERE id=?", (uid,))
+    if not target:
         raise ApiError(404, "not_found")
+    if "role_id" in d:
+        if target["role"] == "owner":
+            raise ApiError(400, "invalid_field", field="role_id")
+        db.execute("UPDATE users SET role_id=? WHERE id=?", (_role_id(d.get("role_id")), uid))
+        security.destroy_user_sessions(uid)
+        cms.log(req.session, "update", "users", uid, target["username"] + " (role)")
+        if not pw:
+            return {"ok": True}
     if security.password_problem(pw):
         raise ApiError(400, "weak_password")
     db.execute("UPDATE users SET password_hash=?, must_change=1, failed_attempts=0, locked_until=0 WHERE id=?",
                (security.hash_password(pw), uid))
     security.destroy_user_sessions(uid)
+    cms.log(req.session, "update", "users", uid, target["username"] + " (password)")
     return {"ok": True}
 
 
@@ -405,37 +472,62 @@ def users_delete(req, id):
     uid = _int(id, 0, 0, 10 ** 9)
     if uid == req.session["user_id"]:
         raise ApiError(400, "cannot_delete_self")
-    if not db.scalar("SELECT 1 FROM users WHERE id=?", (uid,)):
+    target = db.one("SELECT username, role FROM users WHERE id=?", (uid,))
+    if not target:
         raise ApiError(404, "not_found")
+    if target["role"] == "owner":
+        raise ApiError(400, "cannot_delete_owner")
     db.execute("DELETE FROM users WHERE id=?", (uid,))
+    cms.log(req.session, "delete", "users", uid, target["username"])
     return {"ok": True}
 
 
 # ----------------------------------------------------- admin: stats/settings
 @route("GET", "/api/admin/stats", auth=True)
 def stats(req):
-    c = lambda sql: db.scalar(sql)
-    return {
-        "news": c("SELECT COUNT(*) FROM news"),
-        "members": c("SELECT COUNT(*) FROM members"),
-        "products": c("SELECT COUNT(*) FROM products"),
-        "categories": c("SELECT COUNT(*) FROM categories"),
-        "applications_new": c("SELECT COUNT(*) FROM applications WHERE status='new'"),
-        "media": c("SELECT COUNT(*) FROM media"),
-        "latest_applications": db.query(
-            "SELECT id,gamertag,discord,status,created_at FROM applications ORDER BY created_at DESC LIMIT 5"),
-    }
+    return cms.full_stats()
 
 
-@route("GET", "/api/admin/settings", auth=True)
+def _settings_view():
+    return {"settings": resources.get_settings(draft=True), "pending": resources.pending_keys()}
+
+
+@route("GET", "/api/admin/settings", auth=True, perm=("settings", "design"))
 def settings_get(req):
-    return {"settings": resources.get_settings()}
+    return _settings_view()
 
 
-@route("PUT", "/api/admin/settings", auth=True)
+@route("PUT", "/api/admin/settings", auth=True, perm=("settings", "design"))
 def settings_put(req):
-    resources.save_settings(req.json())
-    return {"settings": resources.get_settings()}
+    data = req.json()
+    keys = set(data) if isinstance(data, dict) else set()
+    have = set(req.session["perms"])
+    for k in keys:
+        if ("design" if k in resources.DESIGN_KEYS else "settings") not in have:
+            raise ApiError(403, "forbidden", field=k)
+    resources.save_settings(data)
+    return _settings_view()
+
+
+@route("POST", "/api/admin/publish", auth=True, perm="publish")
+def settings_publish(req):
+    before, after = resources.publish_settings()
+    if before or after:
+        cms.log(req.session, "publish", "settings", "", ", ".join(sorted(after))[:180], before, after)
+    return {"published": sorted(after), **_settings_view()}
+
+
+@route("POST", "/api/admin/discard", auth=True, perm="publish")
+def settings_discard(req):
+    n = resources.discard_draft()
+    if n:
+        cms.log(req.session, "discard", "settings", "", f"{n} keys")
+    return _settings_view()
+
+
+@route("GET", "/api/admin/preview-boot", auth=True)
+def preview_boot(req):
+    return boot_payload(draft=True)
 
 
 # ------------------------------------------------------------ admin: media
@@ -447,44 +539,166 @@ def media_list(req):
     return {"items": rows, "bundled": media.bundled_art()}
 
 
-@route("POST", "/api/admin/media", auth=True)
+@route("POST", "/api/admin/media", auth=True, perm="media")
 def media_upload(req):
     data = req.body(config.MAX_UPLOAD_BYTES + 1)
     return media.save_upload(data, req.query.get("name", ""))
 
 
-@route("DELETE", "/api/admin/media/<id>", auth=True)
+@route("DELETE", "/api/admin/media/<id>", auth=True, perm="media")
 def media_delete(req, id):
     media.delete_media(_int(id, 0, 0, 10 ** 9), force=req.query.get("force") == "1")
     return {"ok": True}
 
 
 # ------------------------------------------------- admin: generic resources
+RES_PERM = {"news": "news", "members": "members", "categories": "products", "products": "products",
+            "applications": "applications", "pages": "pages", "orders": "orders"}
+
+
 def _register_resource(res):
     base = f"/api/admin/{res.name}"
+    perm = RES_PERM[res.name]
 
-    @route("GET", base, auth=True)
+    @route("GET", base, auth=True, perm=perm)
     def _list(req, _r=res):
         return {"items": _r.list(req.query)}
 
-    @route("GET", base + "/<id>", auth=True)
+    @route("GET", base + "/<id>", auth=True, perm=perm)
     def _get(req, id, _r=res):
         return _r.get(_int(id, 0, 0, 10 ** 9))
 
     if res.name not in resources.READ_ONLY_CREATE:
-        @route("POST", base, auth=True)
+        @route("POST", base, auth=True, perm=perm)
         def _create(req, _r=res):
-            return respond(_r.create(req.json()), 201)
+            row = _r.create(req.json())
+            cms.log(req.session, "create", _r.name, row["id"], cms.label_of(row), None, row)
+            return respond(row, 201)
 
-    @route("PUT", base + "/<id>", auth=True)
+    @route("PUT", base + "/<id>", auth=True, perm=perm)
     def _update(req, id, _r=res):
-        return _r.update(_int(id, 0, 0, 10 ** 9), req.json())
+        rid = _int(id, 0, 0, 10 ** 9)
+        before = _r.get(rid)
+        row = _r.update(rid, req.json())
+        cms.log(req.session, "update", _r.name, rid, cms.label_of(row), before, row)
+        return row
 
-    @route("DELETE", base + "/<id>", auth=True)
+    @route("DELETE", base + "/<id>", auth=True, perm=perm)
     def _delete(req, id, _r=res):
-        _r.delete(_int(id, 0, 0, 10 ** 9))
+        rid = _int(id, 0, 0, 10 ** 9)
+        before = _r.get(rid)
+        _r.delete(rid)
+        cms.log(req.session, "delete", _r.name, rid, cms.label_of(before), before, None)
         return {"ok": True}
 
 
 for _res in resources.ALL:
     _register_resource(_res)
+
+
+# ------------------------------------------------------- admin: roles/ranks
+def _role_view(r):
+    try:
+        r["permissions"] = json.loads(r["permissions"])
+    except ValueError:
+        r["permissions"] = []
+    r["users"] = db.scalar("SELECT COUNT(*) FROM users WHERE role_id=?", (r["id"],))
+    return r
+
+
+@route("GET", "/api/admin/roles", auth=True, owner=True)
+def roles_list(req):
+    return {"items": [_role_view(r) for r in db.query("SELECT * FROM roles ORDER BY id")], "all": list(cms.PERMS)}
+
+
+def _role_fields(d):
+    f = resources.F
+    return (f("text", True, 60).clean("name_ar", d.get("name_ar")), f("text", True, 60).clean("name_en", d.get("name_en")),
+            json.dumps(cms.clean_perms(d.get("permissions", []))))
+
+
+@route("POST", "/api/admin/roles", auth=True, owner=True)
+def roles_create(req):
+    ar, en, perms = _role_fields(req.json())
+    rid = db.execute("INSERT INTO roles(name_ar,name_en,permissions,is_system,created_at) VALUES(?,?,?,0,?)",
+                     (ar, en, perms, int(time.time())))
+    row = db.one("SELECT * FROM roles WHERE id=?", (rid,))
+    cms.log(req.session, "create", "roles", rid, en, None, row)
+    return respond(_role_view(row), 201)
+
+
+@route("PUT", "/api/admin/roles/<id>", auth=True, owner=True)
+def roles_update(req, id):
+    rid = _int(id, 0, 0, 10 ** 9)
+    before = db.one("SELECT * FROM roles WHERE id=?", (rid,))
+    if not before:
+        raise ApiError(404, "not_found")
+    ar, en, perms = _role_fields(req.json())
+    db.execute("UPDATE roles SET name_ar=?, name_en=?, permissions=? WHERE id=?", (ar, en, perms, rid))
+    cms.log(req.session, "update", "roles", rid, en, before, db.one("SELECT * FROM roles WHERE id=?", (rid,)))
+    return _role_view(db.one("SELECT * FROM roles WHERE id=?", (rid,)))
+
+
+@route("DELETE", "/api/admin/roles/<id>", auth=True, owner=True)
+def roles_delete(req, id):
+    rid = _int(id, 0, 0, 10 ** 9)
+    before = db.one("SELECT * FROM roles WHERE id=?", (rid,))
+    if not before:
+        raise ApiError(404, "not_found")
+    if db.scalar("SELECT COUNT(*) FROM users WHERE role_id=?", (rid,)):
+        raise ApiError(409, "role_in_use")
+    db.execute("DELETE FROM roles WHERE id=?", (rid,))
+    cms.log(req.session, "delete", "roles", rid, before["name_en"], before, None)
+    return {"ok": True}
+
+
+# ----------------------------------------------------------- admin: audit
+@route("GET", "/api/admin/audit", auth=True, perm="audit")
+def audit_get(req):
+    return {"items": cms.audit_list(_int(req.query.get("limit"), 100, 1, 300), _int(req.query.get("offset"), 0, 0, 10 ** 6),
+                                    req.query.get("entity", "")[:30])}
+
+
+@route("POST", "/api/admin/audit/<id>/undo", auth=True, perm="audit")
+def audit_undo(req, id):
+    cms.undo(req.session, _int(id, 0, 0, 10 ** 9))
+    return {"ok": True}
+
+
+# ---------------------------------------------------------- admin: backup
+@route("GET", "/api/admin/backup", auth=True, perm="backup")
+def backup_download(req):
+    data = cms.make_backup()
+    cms.log(req.session, "backup", "backup", "", f"{len(data) // 1024} KB")
+    name = time.strftime("scrap-backup-%Y%m%d-%H%M%S.zip", time.gmtime())
+    return 200, [("Content-Type", "application/zip"),
+                 ("Content-Disposition", f'attachment; filename="{name}"')], data
+
+
+@route("POST", "/api/admin/restore", auth=True, perm="backup")
+def backup_restore(req):
+    return cms.restore_backup(req.body(cms.MAX_RESTORE), req.session)
+
+
+# ---------------------------------------------------------- admin: discord
+@route("GET", "/api/admin/discord", auth=True, perm="discord")
+def discord_get(req):
+    return cms.private_all()
+
+
+@route("PUT", "/api/admin/discord", auth=True, perm="discord")
+def discord_put(req):
+    cms.private_save(req.json())
+    cms.log(req.session, "update", "discord", "", "discord settings")
+    return cms.private_all()
+
+
+@route("POST", "/api/admin/discord/test", auth=True, perm="discord")
+def discord_test(req):
+    sample = {"id": 0, "product_name_ar": "منتج تجريبي", "product_name_en": "Test item", "qty": 1, "price": 100,
+              "buyer": req.session["username"], "discord": "", "note": "test", "lang": req.json().get("lang", "ar")
+              if req.json().get("lang") in config.LANGS else "ar"}
+    if not db.scalar("SELECT value FROM private_settings WHERE key='discord_webhook'"):
+        raise ApiError(400, "no_webhook")
+    status = cms.post_webhook(cms.render_message(sample), cms.private_get("discord_mention"))
+    return {"status": status, "ok": status == "ok"}

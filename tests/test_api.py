@@ -45,7 +45,7 @@ class Base(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp()
         env = dict(os.environ, SCRAP_DATA_DIR=cls.tmp, SCRAP_PORT=str(PORT), SCRAP_ADMIN_PASSWORD=PW,
-                   SCRAP_SITE_URL="https://scrap.example")
+                   SCRAP_SITE_URL="https://scrap.example", SCRAP_WEBHOOK_ALLOW_LOCAL="1")
         cls.proc = subprocess.Popen([sys.executable, str(ROOT / "server.py")], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(50):
             try: http.client.HTTPConnection("127.0.0.1", PORT, timeout=1).request("GET", "/"); break
@@ -85,7 +85,7 @@ class TestPublic(Base):
 
     def test_security_headers_and_hsts(self):
         _, hd, _, _ = Client().req("GET", "/")
-        self.assertIn("default-src 'self'", hd["content-security-policy"]); self.assertEqual(hd["x-frame-options"], "DENY")
+        self.assertIn("default-src 'self'", hd["content-security-policy"]); self.assertEqual(hd["x-frame-options"], "SAMEORIGIN")
         self.assertIn("strict-transport-security", hd)  # https SITE_URL enables HSTS
 
     def test_public_api_shapes(self):

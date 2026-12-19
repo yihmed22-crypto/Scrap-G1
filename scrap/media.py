@@ -53,19 +53,20 @@ def bundled_art():
     if not d.is_dir():
         return []
     return [{"url": f"/assets/art/{p.name}", "filename": p.name, "original": p.name,
-             "mime": "image/svg+xml", "size": p.stat().st_size, "bundled": True}
-            for p in sorted(d.glob("*.svg"))]
+             "mime": "image/svg+xml" if p.suffix == ".svg" else "image/png", "size": p.stat().st_size, "bundled": True}
+            for p in sorted([*d.glob("*.svg"), *d.glob("*.png")]) if p.name != "og-default.png"]
 
 
 def usages(url: str):
     """Where an image URL is referenced (used to protect against deleting live images)."""
     found = []
-    for table, cols in (("news", ("image",)), ("members", ("image",)), ("products", ("image",))):
+    for table, cols in (("news", ("image",)), ("members", ("image",)), ("products", ("image",)), ("pages", ("image",))):
         for col in cols:
             n = db.scalar(f"SELECT COUNT(*) FROM {table} WHERE {col}=?", (url,))
             if n:
                 found.append(f"{table}:{n}")
-    n = db.scalar("SELECT COUNT(*) FROM settings WHERE value_en=?", (url,))
+    n = db.scalar("SELECT COUNT(*) FROM settings WHERE value_en=?", (url,)) + \
+        db.scalar("SELECT COUNT(*) FROM settings_draft WHERE value_en=?", (url,))
     if n:
         found.append(f"settings:{n}")
     return found

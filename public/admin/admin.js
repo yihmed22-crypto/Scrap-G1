@@ -46,6 +46,51 @@ const A = {
   's.accent_color': ['اللون الأحمر الرئيسي', 'Main accent colour'], 's.smoke_intensity': ['كثافة الدخان', 'Smoke intensity'], 's.glow_intensity': ['شدة الإضاءة', 'Glow intensity'],
   's.url_discord': ['رابط ديسكورد', 'Discord link'], 's.url_youtube': ['رابط يوتيوب', 'YouTube link'], 's.url_x': ['رابط X', 'X link'], 's.url_twitch': ['رابط تويتش', 'Twitch link'],
   's.site_tagline': ['وصف الموقع المختصر', 'Site tagline'], 's.seo_description': ['وصف محركات البحث (SEO)', 'SEO description'], 's.footer_text': ['نص التذييل', 'Footer text'],
+  'a.pages': ['الصفحات', 'Pages'], 'a.orders': ['الطلبات', 'Orders'], 'a.design': ['التصميم والمعاينة', 'Design & preview'], 'a.discord': ['ديسكورد', 'Discord'],
+  'a.roles': ['الرتب والصلاحيات', 'Ranks & permissions'], 'a.audit': ['سجل التعديلات', 'Edit log'], 'a.backup': ['النسخ الاحتياطي', 'Backup & restore'],
+  'a.preview': ['معاينة الموقع', 'Preview site'], 'a.publish': ['نشر التغييرات', 'Publish changes'], 'a.discard': ['تجاهل المسودة', 'Discard draft'],
+  'a.pending': ['تغييرات غير منشورة', 'unpublished changes'], 'a.nopending': ['كل شيء منشور', 'Everything is live'], 'a.autosaved': ['حُفظ تلقائيًا كمسودة', 'Auto-saved as draft'],
+  'a.published_ok': ['تم نشر التغييرات على الموقع', 'Changes are live on the site'], 'a.confirmPublish': ['نشر كل التغييرات المعلّقة على الموقع الآن؟', 'Publish all pending changes to the live site now?'],
+  'a.confirmDiscard': ['تجاهل كل التغييرات غير المنشورة؟', 'Discard all unpublished changes?'], 'a.draftNote': ['التعديلات هنا تُحفظ كمسودة وتظهر في المعاينة فقط حتى تضغط «نشر التغييرات».', 'Edits here are saved as a draft and show in preview only until you press “Publish changes”.'],
+  'a.publishAt': ['تاريخ ونظام النشر', 'Publish date'], 'a.publishAtHint': ['اتركه فارغًا للنشر فورًا. التواريخ المستقبلية تُجدول الخبر.', 'Leave empty to publish immediately. Future dates schedule the post.'],
+  'a.video': ['رابط فيديو (يوتيوب / فيميو / mp4)', 'Video link (YouTube / Vimeo / mp4)'], 'a.inMenu': ['إظهار في القائمة العلوية', 'Show in top menu'], 'a.pageBodyHint': ['فقرات مفصولة بسطر فارغ. «## عنوان» لعنوان فرعي، و ![وصف](/uploads/…) لصورة.', 'Paragraphs separated by a blank line. “## Heading” for a subheading, ![alt](/uploads/…) for an image.'],
+  'a.pageUrl': ['رابط الصفحة', 'Page URL'], 'a.buyer': ['المشتري', 'Buyer'], 'a.qty': ['الكمية', 'Qty'], 'a.product': ['المنتج', 'Product'], 'a.total': ['الإجمالي', 'Total'],
+  'a.ticket': ['رابط التذكرة (ديسكورد)', 'Ticket link (Discord)'], 'a.adminNote': ['ملاحظة داخلية', 'Internal note'], 'a.note': ['ملاحظة المشتري', 'Buyer note'],
+  'st.processing': ['قيد التنفيذ', 'Processing'], 'st.done': ['مكتمل', 'Done'], 'st.cancelled': ['ملغي', 'Cancelled'],
+  'a.visitsToday': ['زيارات اليوم', 'Visits today'], 'a.uniques7': ['زوار فريدون (7 أيام)', 'Unique visitors (7d)'], 'a.views7': ['مشاهدات (7 أيام)', 'Views (7d)'], 'a.viewsTotal': ['إجمالي المشاهدات', 'Total views'],
+  'a.newOrders': ['طلبات جديدة', 'New orders'], 'a.revenue': ['إيرادات مكتملة (عملة)', 'Completed revenue (coins)'], 'a.pagesCount': ['الصفحات', 'Pages'], 'a.last14': ['المشاهدات آخر 14 يومًا', 'Views, last 14 days'],
+  'a.topPages': ['أكثر الصفحات زيارة (7 أيام)', 'Top pages (7d)'], 'a.topProducts': ['أكثر المنتجات طلبًا', 'Most ordered products'], 'a.latestOrders': ['آخر الطلبات', 'Latest orders'], 'a.activity': ['آخر النشاطات والتعديلات', 'Recent activity'],
+  'a.by': ['بواسطة', 'by'], 'a.undo': ['تراجع', 'Undo'], 'a.undone': ['تم التراجع', 'Undone'], 'a.confirmUndo': ['التراجع عن هذا التعديل؟', 'Undo this change?'], 'a.entity': ['العنصر', 'Item'], 'a.action': ['الإجراء', 'Action'], 'a.user': ['المستخدم', 'User'],
+  'ac.create': ['إضافة', 'Created'], 'ac.update': ['تعديل', 'Updated'], 'ac.delete': ['حذف', 'Deleted'], 'ac.publish': ['نشر', 'Published'], 'ac.discard': ['تجاهل مسودة', 'Discarded draft'], 'ac.undo': ['تراجع', 'Undo'], 'ac.backup': ['نسخ احتياطي', 'Backup'], 'ac.restore': ['استعادة', 'Restore'],
+  'a.backupTitle': ['نسخة احتياطية كاملة', 'Full backup'], 'a.backupText': ['تنزيل ملف zip يحوي كل المحتوى والإعدادات والصور (بدون كلمات المرور وبدون رابط الويب هوك).', 'Download a zip with all content, settings and images (no passwords, no webhook URL).'],
+  'a.download': ['تنزيل نسخة', 'Download backup'], 'a.restoreTitle': ['استعادة من نسخة', 'Restore from backup'], 'a.restoreText': ['يستبدل المحتوى الحالي بمحتوى النسخة. تُحفظ نسخة أمان تلقائيًا قبل الاستعادة. حسابات المديرين لا تتغيّر.', 'Replaces current content with the backup. A safety copy is saved automatically first. Admin accounts are not changed.'],
+  'a.restoreBtn': ['اختيار ملف واستعادة', 'Choose file & restore'], 'a.confirmRestore': ['سيتم استبدال محتوى الموقع الحالي بالنسخة. متابعة؟', 'Current site content will be replaced by the backup. Continue?'], 'a.restored': ['تمت الاستعادة', 'Restored'],
+  'a.rolesHint': ['الرتب تحدد ما يستطيع كل مدير فعله. المالك يملك كل الصلاحيات دائمًا.', 'Ranks decide what each admin can do. The owner always has every permission.'], 'a.newRole': ['رتبة جديدة', 'New rank'], 'a.permissions': ['الصلاحيات', 'Permissions'], 'a.usersCount': ['المستخدمون', 'Users'],
+  'p.news': ['الأخبار', 'News'], 'p.pages': ['الصفحات', 'Pages'], 'p.members': ['الأعضاء', 'Members'], 'p.products': ['المتجر والتصنيفات', 'Shop & categories'], 'p.orders': ['الطلبات', 'Orders'], 'p.applications': ['طلبات الانضمام', 'Applications'], 'p.media': ['الصور', 'Media'],
+  'p.settings': ['نصوص الموقع', 'Site texts'], 'p.design': ['التصميم', 'Design'], 'p.discord': ['ديسكورد', 'Discord'], 'p.publish': ['نشر التغييرات', 'Publish'], 'p.audit': ['السجل والتراجع', 'Log & undo'], 'p.backup': ['النسخ الاحتياطي', 'Backup'], 'p.users': ['إدارة المديرين', 'Manage admins'],
+  'a.assignRole': ['الرتبة', 'Rank'], 'a.noRole': ['مدير (افتراضي)', 'Manager (default)'], 'a.setRole': ['تغيير الرتبة', 'Change rank'],
+  'g.labels': ['أزرار وقوائم ونصوص', 'Buttons, menu & labels'], 'g.shopcfg': ['المتجر والطلبات', 'Shop & orders'],
+  's.nav_home': ['قائمة: الرئيسية', 'Menu: Home'], 's.nav_news': ['قائمة: الأخبار', 'Menu: News'], 's.nav_gang': ['قائمة: العصابة', 'Menu: Gang'], 's.nav_shop': ['قائمة: المتجر', 'Menu: Shop'], 's.nav_join': ['قائمة: انضم', 'Menu: Join'],
+  's.btn_hero_join': ['زر الانضمام الرئيسي', 'Main join button'], 's.btn_hero_shop': ['زر المتجر الرئيسي', 'Main shop button'], 's.btn_discord': ['زر ديسكورد', 'Discord button'], 's.btn_order': ['زر طلب المنتج', 'Order button'],
+  's.shop_confirm_text': ['رسالة تأكيد الطلب للزائر', 'Order confirmation message'], 's.orders_enabled': ['تفعيل طلبات الشراء من الموقع', 'Enable orders on the site'],
+  's.site_name': ['اسم الموقع', 'Site name'], 's.bg_color': ['لون الخلفية', 'Background colour'], 's.text_color': ['لون النص', 'Text colour'], 's.accent2_color': ['الأحمر الفاتح (التمرير)', 'Light accent (hover)'],
+  's.font_ar': ['الخط العربي', 'Arabic font'], 's.font_en': ['الخط الإنجليزي', 'English font'], 's.content_width': ['عرض المحتوى (بكسل)', 'Content width (px)'],
+  's.home_sections': ['أقسام الصفحة الرئيسية (رتّب وأخفِ)', 'Home sections (reorder & hide)'], 's.nav_items': ['عناصر القائمة العلوية (رتّب وأخفِ)', 'Top menu items (reorder & hide)'],
+  's.announce_on': ['تفعيل شريط الإعلان', 'Show announcement bar'], 's.announce_text': ['نص الإعلان', 'Announcement text'], 's.announce_url': ['رابط الإعلان (اختياري)', 'Announcement link (optional)'],
+  'g.identity': ['الهوية والألوان', 'Identity & colours'], 'g.fonts': ['الخطوط والمقاسات', 'Fonts & sizes'], 'g.layout': ['الأقسام والقوائم', 'Sections & menus'], 'g.announce': ['شريط الإعلانات', 'Announcement bar'],
+  'sec.hero': ['القسم الرئيسي', 'Hero'], 'sec.about': ['من نحن', 'About'], 'sec.crew': ['العصابة', 'Crew'], 'sec.news': ['الأخبار', 'News'], 'sec.shop': ['المتجر', 'Shop'], 'sec.cta': ['شريط الانضمام', 'Join banner'],
+  'nv.home': ['الرئيسية', 'Home'], 'nv.news': ['الأخبار', 'News'], 'nv.gang': ['العصابة', 'Gang'], 'nv.shop': ['المتجر', 'Shop'], 'nv.join': ['انضم إلينا', 'Join us'],
+  'a.default': ['(فارغ = الافتراضي)', '(empty = default)'], 'a.up': ['أعلى', 'Up'], 'a.down': ['أسفل', 'Down'], 'a.device': ['الجهاز', 'Device'], 'a.reloadPrev': ['تحديث المعاينة', 'Reload preview'], 'a.openPrev': ['فتح المعاينة بنافذة', 'Open preview in tab'],
+  'ft.cairo': ['Cairo (الافتراضي)', 'Cairo (default)'], 'ft.system': ['خط النظام', 'System font'], 'ft.serif': ['Serif', 'Serif'], 'ft.rajdhani': ['Rajdhani (الافتراضي)', 'Rajdhani (default)'], 'ft.inter': ['Inter', 'Inter'], 'ft.mono': ['Mono', 'Monospace'],
+  'a.webhook': ['رابط الويب هوك', 'Webhook URL'], 'a.webhookSet': ['الويب هوك محفوظ', 'Webhook saved'], 'a.webhookNone': ['لا يوجد ويب هوك', 'No webhook set'], 'a.webhookHint': ['من إعدادات القناة في ديسكورد ← التكاملات ← ويب هوك. لا يُعرض الرابط بعد الحفظ.', 'Discord channel settings → Integrations → Webhooks. The URL is never shown again after saving.'],
+  'a.mention': ['معرّف رتبة للمنشن (اختياري)', 'Role ID to ping (optional)'], 'a.ticketChannel': ['اسم قناة التذاكر', 'Ticket channel name'], 'a.tplAr': ['قالب رسالة الطلب (عربي)', 'Order message template (Arabic)'], 'a.tplEn': ['قالب رسالة الطلب (إنجليزي)', 'Order message template (English)'],
+  'a.tplHint': ['المتغيرات: {order_id} {product} {qty} {total} {buyer} {discord} {note}. اتركه فارغًا للقالب الافتراضي.', 'Variables: {order_id} {product} {qty} {total} {buyer} {discord} {note}. Leave empty for the default.'],
+  'a.notifyOrders': ['إرسال الطلبات الجديدة إلى ديسكورد', 'Send new orders to Discord'], 'a.notifyApps': ['إرسال طلبات الانضمام إلى ديسكورد', 'Send join applications to Discord'],
+  'a.clearWebhook': ['حذف الويب هوك', 'Remove webhook'], 'a.testHook': ['إرسال رسالة اختبار', 'Send test message'], 'a.testOk': ['وصلت رسالة الاختبار', 'Test message delivered'], 'a.lastStatus': ['آخر إرسال', 'Last delivery'],
+  'a.discordNote': ['الربط يتم عبر ويب هوك: الموقع يرسل رسالة للقناة عند كل طلب. فتح قناة تذكرة تلقائيًا يحتاج بوت منفصل، لذلك الأدمن يلصق رابط التذكرة على الطلب.', 'The link works through a webhook: the site posts a message to your channel for every order. Auto-creating ticket channels needs a separate bot, so admins paste the ticket link on the order.'],
+  'err.static_demo': ['لوحة الإدارة تعمل على السيرفر فقط، وهذه نسخة عرض ثابتة.', 'The admin panel needs the server version; this is a static preview.'],
+  'err.reserved_slug': ['هذا الرابط محجوز للنظام.', 'This URL is reserved by the system.'], 'err.role_in_use': ['الرتبة مستخدمة من مديرين.', 'This rank is assigned to admins.'], 'err.invalid_backup': ['ملف النسخة غير صالح.', 'Invalid backup file.'],
+  'err.not_undoable': ['لا يمكن التراجع عن هذا الإجراء.', 'This action cannot be undone.'], 'err.no_webhook': ['لا يوجد ويب هوك محفوظ.', 'No webhook saved.'], 'err.cannot_delete_owner': ['لا يمكن حذف المالك.', 'The owner cannot be deleted.'], 'err.orders_disabled': ['الطلبات متوقفة.', 'Orders are disabled.'],
 };
 addStrings({ ar: Object.fromEntries(Object.entries(A).map(([k, v]) => [k, v[0]])), en: Object.fromEntries(Object.entries(A).map(([k, v]) => [k, v[1]])) });
 const RAR = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
@@ -100,13 +145,17 @@ const langMini = () => h('div', { class: 'lang-mini', style: { justifySelf: 'cen
   ['ar', 'en'].map((l) => h('button', { type: 'button', class: getLang() === l ? 'on' : '', onclick: () => setLang(l) }, l.toUpperCase())));
 
 /* -------------------------------------------------------------------- shell */
-const NAV = [['dashboard', 'layout'], ['news'], ['members'], ['products'], ['categories'], ['applications'], ['media'], ['settings'], ['users', 'owner'], ['account']];
+/* [page, required permission | 'owner' | null] */
+const NAV = [['dashboard'], ['news', 'news'], ['pages', 'pages'], ['members', 'members'], ['products', 'products'], ['categories', 'products'], ['orders', 'orders'], ['applications', 'applications'],
+  ['media', 'media'], ['design', 'design'], ['settings', 'settings'], ['discord', 'discord'], ['roles', 'owner'], ['users', 'owner'], ['audit', 'audit'], ['backup', 'backup'], ['account']];
+const allowed = (r) => !r || (r === 'owner' ? me.role === 'owner' : (me.perms || []).includes(r));
+let pending = [];
 let counts = {};
 
 function shell(page, body) {
-  const links = NAV.filter(([, r]) => r !== 'owner' || me.role === 'owner').map(([k]) =>
+  const links = NAV.filter(([, r]) => allowed(r)).map(([k]) =>
     h('a', { href: '#/' + k, class: page === k ? 'is-active' : '', onclick: () => $('.shell') && $('.shell').classList.remove('nav-open') },
-      h('span', null, t('a.' + k)), k === 'applications' && counts.applications_new ? h('span', { class: 'badge' }, counts.applications_new) : null));
+      h('span', null, t('a.' + k)), k === 'applications' && counts.applications_new ? h('span', { class: 'badge' }, counts.applications_new) : k === 'orders' && counts.orders_new ? h('span', { class: 'badge' }, counts.orders_new) : null));
   const sh = h('div', { class: 'shell' },
     h('aside', { class: 'side' }, h('div', { class: 'logo' }, h('img', { src: '/assets/art/logo.svg', alt: '' }), h('b', null, 'SCRAP')), links, h('div', { class: 'spacer' }),
       h('a', { href: '/', target: '_blank', rel: 'noopener' }, t('a.viewsite')),
@@ -114,9 +163,32 @@ function shell(page, body) {
     h('main', { class: 'main' },
       h('div', { class: 'topbar' },
         h('button', { class: 'btn nav-toggle', type: 'button', 'aria-label': 'menu', onclick: () => sh.classList.toggle('nav-open') }, icon('menu')),
-        h('h1', null, t('a.' + page)), h('span', { class: 'who' }, me.username), langMini()),
+        h('h1', null, t('a.' + page)), publishBar(), h('span', { class: 'who' }, me.username), langMini()),
       body));
   app.replaceChildren(sh);
+}
+
+
+/* preview + publish controls shown in every page's top bar */
+function publishBar() {
+  const n = pending.length, can = (me.perms || []).includes('publish');
+  const wrap = h('div', { class: 'pubbar' },
+    h('a', { class: 'btn btn-sm', href: '/?preview=1', target: '_blank', rel: 'noopener' }, t('a.preview')),
+    h('span', { class: 'pill ' + (n ? 'warn' : 'ok') }, n ? `${fmtNum(n)} ${t('a.pending')}` : t('a.nopending')));
+  if (can && n) {
+    wrap.append(h('button', { class: 'btn btn-sm btn-primary', type: 'button', onclick: async () => {
+      if (!(await confirmBox(t('a.confirmPublish'), t('a.publish'), 'btn-primary'))) return;
+      try { await api('POST', '/api/admin/publish'); pending = []; toast(t('a.published_ok')); route(); } catch (e) { fail(e); }
+    } }, t('a.publish')), h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => {
+      if (!(await confirmBox(t('a.confirmDiscard'), t('a.discard')))) return;
+      try { await api('POST', '/api/admin/discard'); pending = []; route(); } catch (e) { fail(e); }
+    } }, t('a.discard')));
+  }
+  return wrap;
+}
+async function refreshPending() {
+  if (!(me.perms || []).some((p) => p === 'settings' || p === 'design' || p === 'publish')) return;
+  try { pending = (await api('GET', '/api/admin/settings')).pending; } catch (e) { /* no permission */ }
 }
 
 /* -------------------------------------------------------------------- modal */
@@ -132,10 +204,10 @@ function modal(title, body, footer, { wide = false } = {}) {
   const first = ov.querySelector('input,textarea,select'); first && first.focus();
   return { close, el: ov };
 }
-const confirmBox = (msg) => new Promise((res) => {
-  const m = modal(t('a.delete'), h('p', null, msg), (close) => [
+const confirmBox = (msg, label, cls = 'btn-danger') => new Promise((res) => {
+  const m = modal(label || t('a.delete'), h('p', null, msg), (close) => [
     h('button', { class: 'btn', type: 'button', onclick: () => { close(); res(false); } }, t('a.cancel')),
-    h('button', { class: 'btn btn-danger', type: 'button', onclick: () => { close(); res(true); } }, t('a.delete'))]);
+    h('button', { class: 'btn ' + cls, type: 'button', onclick: () => { close(); res(true); } }, label || t('a.delete'))]);
   m.el.addEventListener('mousedown', (e) => { if (e.target === m.el) res(false); });
 });
 
@@ -179,6 +251,12 @@ function inputFor(f, value) {
     case 'int': return { el: h('input', { ...common, type: 'number', min: f.lo ?? 0, max: f.hi ?? 100000000, step: 1, value: value ?? f.def ?? 0 }), get: (e) => e.value };
     case 'bool': { const el = h('input', { type: 'checkbox', name: f.k, checked: !!value }); return { el, wrap: h('label', { class: 'check' }, el, h('span', null, t(f.label))), get: (e) => e.checked }; }
     case 'select': { const el = h('select', common, f.opts().map(([v, l]) => h('option', { value: v }, l))); el.value = String(value ?? f.def ?? ''); return { el, get: (e) => e.value }; }
+    case 'datetime': {
+      const pad = (n) => String(n).padStart(2, '0');
+      const toStr = (ts) => { if (!ts) return ''; const d = new Date(ts * 1000); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+      const el = h('input', { ...common, type: 'datetime-local', value: toStr(value), dir: 'ltr' });
+      return { el, get: (e) => (e.value ? Math.floor(new Date(e.value).getTime() / 1000) : 0) };
+    }
     default: throw new Error(f.type);
   }
 }
@@ -187,9 +265,9 @@ function imageField(f, value) {
   let cur = value || '';
   const prev = h('div', { class: 'prev' });
   const draw = () => { prev.replaceChildren(safeImg(cur) ? h('img', { src: cur, alt: '' }) : h('span', null, t('a.noImage'))); clr.hidden = !cur; };
-  const clr = h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { cur = ''; draw(); } }, t('a.clear'));
+  const clr = h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { cur = ''; draw(); wrap.dispatchEvent(new Event('imgchange')); } }, t('a.clear'));
   const wrap = h('div', { class: 'imgpick' }, prev, h('div', { style: { display: 'flex', gap: '.5rem', flexWrap: 'wrap' } },
-    h('button', { class: 'btn btn-sm', type: 'button', onclick: () => mediaPicker((u) => { cur = u; draw(); }) }, t('a.choose')), clr));
+    h('button', { class: 'btn btn-sm', type: 'button', onclick: () => mediaPicker((u) => { cur = u; draw(); wrap.dispatchEvent(new Event('imgchange')); }) }, t('a.choose')), clr));
   draw();
   return { wrap, get: () => cur };
 }
@@ -201,6 +279,7 @@ function buildForm(fields, data) {
   const flush = () => { grid = null; };
   for (const f of fields) {
     if (f.type === 'section') { flush(); nodes.push(h('h3', { class: 'section-h' }, t(f.label))); continue; }
+    if (f.type === 'note') { flush(); nodes.push(h('p', { class: 'hint' }, t(f.label))); continue; }
     if (f.type === 'ro') { flush(); nodes.push(h('div', { class: 'field' }, h('label', null, t(f.label)), h('p', { style: { whiteSpace: 'pre-wrap', background: 'rgba(255,255,255,.04)', padding: '.6rem .8rem', borderRadius: '6px', margin: 0 } }, data[f.k] || '—'))); continue; }
     if (f.type === 'pair') {
       flush();
@@ -216,7 +295,7 @@ function buildForm(fields, data) {
     const inp = inputFor(f, data[f.k]);
     getters[f.k] = () => inp.get(inp.el);
     const node = inp.wrap || wrapField(t(f.label), inp.el, f.hint && t(f.hint));
-    if (['int', 'select', 'bool', 'text'].includes(f.type) && !f.full) { if (!grid) { grid = h('div', { class: 'grid2' }); nodes.push(grid); } grid.append(node); }
+    if (['int', 'select', 'bool', 'text', 'datetime'].includes(f.type) && !f.full) { if (!grid) { grid = h('div', { class: 'grid2' }); nodes.push(grid); } grid.append(node); }
     else { flush(); nodes.push(node); }
   }
   return { nodes, collect: () => Object.fromEntries(Object.entries(getters).map(([k, g]) => [k, g()])) };
@@ -277,7 +356,29 @@ const PAGES = {
       { label: 'a.date', render: (r) => fmtDate(r.created_at) },
       { label: 'a.status', render: (r) => [h('span', { class: 'pill ' + (r.published ? 'ok' : 'warn') }, t(r.published ? 'a.published' : 'a.draft')), r.pinned ? h('span', { class: 'pill hot' }, t('a.pinned')) : null] }],
     fields: () => [F.pair('title', 'a.title', { sub: { type: 'text', required: true, max: 200 } }), F.pair('summary', 'a.summary', { sub: { type: 'long', rows: 2, max: 400 } }),
-      F.pair('body', 'a.body', { sub: { type: 'long', rows: 10, max: 20000 } }), F.image('image'), F.bool('pinned', 'a.pinned'), F.bool('published', 'a.published')],
+      F.pair('body', 'a.body', { sub: { type: 'long', rows: 10, max: 20000 } }), F.image('image'), F.bool('pinned', 'a.pinned'), F.bool('published', 'a.published'),
+      { k: 'publish_at', type: 'datetime', label: 'a.publishAt', hint: 'a.publishAtHint', full: true }],
+  }),
+  pages: () => crudPage({
+    name: 'pages', defaults: { published: 1, sort_order: 0 },
+    columns: [{ label: 'a.image', render: thumb }, { label: 'a.title', cls: 'title-cell', render: (r) => [nm(r, 'title'), h('span', { class: 'sub' }, '/p/' + r.slug)] },
+      { label: 'a.order', render: (r) => r.sort_order },
+      { label: 'a.status', render: (r) => [h('span', { class: 'pill ' + (r.published ? 'ok' : 'warn') }, t(r.published ? 'a.published' : 'a.draft')), r.in_menu ? h('span', { class: 'pill' }, '☰') : null,
+        r.published ? h('a', { class: 'btn btn-sm', href: '/p/' + r.slug, target: '_blank', rel: 'noopener' }, t('a.viewsite')) : null] }],
+    fields: () => [F.pair('title', 'a.title', { sub: { type: 'text', required: true, max: 200 } }), F.text('slug', 'a.pageUrl', { max: 60, dir: 'ltr', hint: 'a.slugHint' }),
+      F.pair('body', 'a.body', { sub: { type: 'long', rows: 12, max: 40000 } }), { type: 'note', label: 'a.pageBodyHint' },
+      F.image('image'), F.text('video_url', 'a.video', { max: 300, dir: 'ltr', full: true }), F.int('sort_order', 'a.order', { hi: 9999 }),
+      F.bool('in_menu', 'a.inMenu'), F.bool('published', 'a.published')],
+  }),
+  orders: () => crudPage({
+    name: 'orders', noCreate: true,
+    columns: [{ label: '#', render: (r) => r.id }, { label: 'a.product', cls: 'title-cell', render: (r) => [nm(r, 'product_name'), h('span', { class: 'sub' }, `× ${r.qty}`)] },
+      { label: 'a.buyer', render: (r) => [r.buyer, r.discord ? h('span', { class: 'sub' }, r.discord) : null] }, { label: 'a.total', render: (r) => fmtNum(r.price * r.qty) },
+      { label: 'a.date', render: (r) => fmtDate(r.created_at) },
+      { label: 'a.status', render: (r) => h('span', { class: 'pill ' + ({ new: 'warn', processing: '', done: 'ok', cancelled: 'bad' }[r.status]) }, t('st.' + r.status)) }],
+    fields: () => [{ type: 'ro', k: 'product_name_en', label: 'a.product' }, { type: 'ro', k: 'buyer', label: 'a.buyer' }, { type: 'ro', k: 'discord', label: 'a.discord' }, { type: 'ro', k: 'note', label: 'a.note' },
+      F.select('status', 'a.status', () => ['new', 'processing', 'done', 'cancelled'].map((x) => [x, t('st.' + x)])),
+      F.text('ticket_url', 'a.ticket', { max: 300, dir: 'ltr', full: true }), F.long('admin_note', 'a.adminNote', { max: 1000, rows: 3 })],
   }),
   members: () => crudPage({
     name: 'members', defaults: { active: 1, sort_order: 0 },
@@ -324,13 +425,24 @@ const PAGES = {
 async function dashboard() {
   const s = await api('GET', '/api/admin/stats'); counts = s;
   const card = (n, label, href) => h('a', { class: 'stat', href }, h('b', null, fmtNum(n)), h('span', null, label));
+  const max = Math.max(1, ...s.series.map((x) => x.views));
+  const chart = h('div', { class: 'bars', role: 'img', 'aria-label': t('a.last14') }, s.series.map((x) =>
+    h('div', { class: 'bar-col', title: `${x.day}: ${x.views}` }, h('i', { style: { height: Math.max(3, Math.round(x.views / max * 100)) + '%' } }), h('small', null, x.day.slice(8)))));
+  const list = (rows, cells) => rows.length ? h('div', { class: 'table-wrap' }, h('table', null, h('tbody', null, rows.map((r) => h('tr', null, cells(r).map((c) => h('td', null, c))))))) : h('p', { class: 'hint' }, t('a.empty'));
+  const stp = (st) => h('span', { class: 'pill ' + ({ new: 'warn', processing: '', accepted: 'ok', done: 'ok', rejected: 'bad', cancelled: 'bad' }[st]) }, t('st.' + st));
   return h('div', null,
     h('p', { class: 'hint', style: { marginBlockEnd: '1rem' } }, `${t('a.hello')}, ${me.username}`),
-    h('div', { class: 'cards' }, card(s.applications_new, t('a.newApps'), '#/applications'), card(s.news, t('a.news'), '#/news'), card(s.products, t('a.products'), '#/products'),
-      card(s.members, t('a.members'), '#/members'), card(s.categories, t('a.categories'), '#/categories'), card(s.media, t('a.media'), '#/media')),
-    h('div', { class: 'panel' }, h('h2', null, t('a.latestApps')),
-      s.latest_applications.length ? h('div', { class: 'table-wrap' }, h('table', null, h('tbody', null, s.latest_applications.map((r) => h('tr', null, h('td', { class: 'title-cell' }, r.gamertag), h('td', null, r.discord || '—'), h('td', null, fmtDate(r.created_at)),
-        h('td', null, h('span', { class: 'pill ' + ({ new: 'warn', accepted: 'ok', rejected: 'bad' }[r.status]) }, t('st.' + r.status)))))))) : h('p', { class: 'hint' }, t('a.empty'))));
+    h('div', { class: 'cards' }, card(s.visits_today, t('a.visitsToday'), '#/dashboard'), card(s.uniques_7d, t('a.uniques7'), '#/dashboard'), card(s.visits_7d, t('a.views7'), '#/dashboard'), card(s.visits_total, t('a.viewsTotal'), '#/dashboard'),
+      card(s.orders_new, t('a.newOrders'), '#/orders'), card(s.applications_new, t('a.newApps'), '#/applications'), card(s.members, t('a.members'), '#/members'), card(s.products, t('a.products'), '#/products'),
+      card(s.news, t('a.news'), '#/news'), card(s.pages, t('a.pagesCount'), '#/pages'), card(s.orders, t('a.orders'), '#/orders'), card(s.revenue_done, t('a.revenue'), '#/orders')),
+    h('div', { class: 'panel', style: { marginBlockEnd: '1rem' } }, h('h2', null, t('a.last14')), chart),
+    h('div', { class: 'grid2 dash2' },
+      h('div', { class: 'panel' }, h('h2', null, t('a.topPages')), list(s.top_pages, (r) => [r.path, fmtNum(r.views)])),
+      h('div', { class: 'panel' }, h('h2', null, t('a.topProducts')), list(s.top_products, (r) => [nm(r, 'product_name'), `× ${fmtNum(r.qty)}`])),
+      h('div', { class: 'panel' }, h('h2', null, t('a.latestOrders')), list(s.latest_orders, (r) => [`#${r.id} ${nm(r, 'product_name')}`, r.buyer, stp(r.status)])),
+      h('div', { class: 'panel' }, h('h2', null, t('a.latestApps')), list(s.latest_applications, (r) => [r.gamertag, fmtDate(r.created_at), stp(r.status)]))),
+    h('div', { class: 'panel', style: { marginBlockStart: '1rem' } }, h('h2', null, t('a.activity')),
+      list(s.activity, (r) => [fmtDate(r.created_at), r.username, `${t('ac.' + r.action)} · ${r.entity}`, r.label])));
 }
 
 async function mediaPage() {
@@ -360,54 +472,210 @@ async function mediaPage() {
   await load(); return root;
 }
 
-/* settings */
+/* ---- settings & design: one generic builder, auto-saves DRAFTS ---- */
 const SET_GROUPS = [
-  ['g.hero', [['hero_kicker', 'text'], ['hero_title', 'text'], ['hero_subtitle', 'long'], ['hero_image', 'image']]],
+  ['g.hero', [['hero_kicker', 'text'], ['hero_title', 'text'], ['hero_subtitle', 'long']]],
   ['g.about', [['about_title', 'text'], ['about_text', 'long'], ['about_text2', 'long'], ['value1_title', 'text'], ['value1_text', 'long'], ['value2_title', 'text'], ['value2_text', 'long'], ['value3_title', 'text'], ['value3_text', 'long'],
     ['stat1_value', 'plain'], ['stat1_label', 'text'], ['stat2_value', 'plain'], ['stat2_label', 'text'], ['stat3_value', 'plain'], ['stat3_label', 'text']]],
   ['g.intro', [['gang_intro', 'long'], ['news_intro', 'long'], ['shop_intro', 'long'], ['join_title', 'text'], ['join_text', 'long']]],
-  ['g.look', [['logo_image', 'image'], ['page_bg_image', 'image'], ['og_image', 'image'], ['accent_color', 'color'], ['smoke_intensity', 'range'], ['glow_intensity', 'range']]],
+  ['g.labels', [['nav_home', 'text'], ['nav_news', 'text'], ['nav_gang', 'text'], ['nav_shop', 'text'], ['nav_join', 'text'], ['btn_hero_join', 'text'], ['btn_hero_shop', 'text'], ['btn_discord', 'text'], ['btn_order', 'text']]],
+  ['g.shopcfg', [['orders_enabled', 'bool'], ['shop_confirm_text', 'long']]],
   ['g.social', [['url_discord', 'url'], ['url_youtube', 'url'], ['url_x', 'url'], ['url_twitch', 'url']]],
   ['g.seo', [['site_tagline', 'text'], ['seo_description', 'long'], ['footer_text', 'long']]],
 ];
+const DESIGN_GROUPS = [
+  ['g.identity', [['site_name', 'plain'], ['logo_image', 'image'], ['accent_color', 'color'], ['accent2_color', 'color'], ['bg_color', 'color'], ['text_color', 'color'], ['hero_image', 'image'], ['page_bg_image', 'image'], ['og_image', 'image']]],
+  ['g.fonts', [['font_ar', 'select:cairo,system,serif'], ['font_en', 'select:rajdhani,inter,system,mono'], ['content_width', 'num:900:1500'], ['smoke_intensity', 'range'], ['glow_intensity', 'range']]],
+  ['g.layout', [['home_sections', 'order:hero,about,crew,news,shop,cta:sec'], ['nav_items', 'order:home,news,gang,shop,join:nv']]],
+  ['g.announce', [['announce_on', 'bool'], ['announce_text', 'text'], ['announce_url', 'url']]],
+];
 
-async function settingsPage() {
-  const cur = (await api('GET', '/api/admin/settings')).settings;
+/* builds fields from groups; calls onChange(key, value) on every edit */
+function settingsBuilder(cur, groups, onChange) {
   const getters = {}, root = h('div');
   const plainVal = (k) => (cur[k] && (cur[k].en || cur[k].ar)) || '';
-  for (const [gk, items] of SET_GROUPS) {
+  for (const [gk, items] of groups) {
     const sec = h('div', { class: 'panel setting-block' }, h('h2', null, t(gk)));
     const grid = h('div', { style: { display: 'grid', gap: '1rem' } });
-    for (const [k, kind] of items) {
-      const label = t('s.' + k);
+    for (const [k, kind0] of items) {
+      const [kind, arg1, arg2] = kind0.split(':'); const label = t('s.' + k);
+      const fire = () => onChange && onChange(k, getters[k]());
       if (kind === 'text' || kind === 'long') {
-        const mk = (l) => { const el = kind === 'long' ? h('textarea', { class: 'input', rows: 3, maxlength: 2000 }) : h('input', { class: 'input', maxlength: 200 }); el.value = (cur[k] && cur[k][l]) || ''; el.dir = l === 'ar' ? 'rtl' : 'ltr'; el.lang = l; return el; };
+        const mk = (l) => { const el = kind === 'long' ? h('textarea', { class: 'input', rows: 3, maxlength: 2000 }) : h('input', { class: 'input', maxlength: 200 }); el.value = (cur[k] && cur[k][l]) || ''; el.dir = l === 'ar' ? 'rtl' : 'ltr'; el.lang = l; el.addEventListener('input', fire); return el; };
         const a = mk('ar'), e = mk('en'); getters[k] = () => ({ ar: a.value, en: e.value });
         grid.append(h('div', { class: 'pair' }, h('div', { class: 'field' }, h('label', null, label, h('span', { class: 'tagl' }, 'AR')), a), h('div', { class: 'field' }, h('label', null, label, h('span', { class: 'tagl' }, 'EN')), e)));
       } else if (kind === 'image') {
-        const im = imageField({}, plainVal(k)); getters[k] = im.get; grid.append(h('div', { class: 'field' }, h('label', null, label), im.wrap));
+        const im = imageField({}, plainVal(k));
+        getters[k] = im.get; im.wrap.addEventListener('imgchange', fire);
+        grid.append(h('div', { class: 'field' }, h('label', null, label), im.wrap));
       } else if (kind === 'range') {
-        const out = h('output', null, plainVal(k) || '60'), r = h('input', { type: 'range', min: 0, max: 100, value: plainVal(k) || 60, oninput: () => { out.textContent = r.value; } });
+        const out = h('output', null, plainVal(k) || '60'), r = h('input', { type: 'range', min: 0, max: 100, value: plainVal(k) || 60, oninput: () => { out.textContent = r.value; fire(); } });
         getters[k] = () => r.value; grid.append(h('div', { class: 'field' }, h('label', null, label), h('div', { class: 'range-row' }, r, out)));
       } else if (kind === 'color') {
-        const c = h('input', { class: 'input', type: 'color', value: /^#[0-9a-f]{6}$/i.test(plainVal(k)) ? plainVal(k) : '#e10a22', style: { maxWidth: '120px' } });
-        getters[k] = () => c.value; grid.append(h('div', { class: 'field' }, h('label', null, label), c));
+        let val = plainVal(k);
+        const c = h('input', { class: 'input', type: 'color', value: /^#[0-9a-f]{6}$/i.test(val) ? val : ({ bg_color: '#07070a', text_color: '#f1f1f5', accent2_color: '#ff3b4e' }[k] || '#e10a22'), style: { maxWidth: '120px' },
+          oninput: () => { val = c.value; fire(); } });
+        const reset = h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { val = ''; fire(); } }, t('a.clear'));
+        getters[k] = () => val;
+        grid.append(h('div', { class: 'field' }, h('label', null, label), h('div', { style: { display: 'flex', gap: '.5rem', alignItems: 'center' } }, c, reset, h('small', { class: 'hint' }, t('a.default')))));
+      } else if (kind === 'select') {
+        const sel = h('select', { class: 'input', style: { maxWidth: '280px' }, onchange: fire }, arg1.split(',').map((v) => h('option', { value: v }, t('ft.' + v))));
+        sel.value = plainVal(k) || arg1.split(',')[0]; getters[k] = () => sel.value;
+        grid.append(h('div', { class: 'field' }, h('label', null, label), sel));
+      } else if (kind === 'num') {
+        const i = h('input', { class: 'input', type: 'number', min: arg1, max: arg2, value: plainVal(k) || 1200, style: { maxWidth: '160px' }, oninput: fire });
+        getters[k] = () => i.value; grid.append(h('div', { class: 'field' }, h('label', null, label), i));
+      } else if (kind === 'bool') {
+        const c = h('input', { type: 'checkbox', checked: k === 'orders_enabled' ? plainVal(k) !== '0' : plainVal(k) === '1', onchange: fire });
+        getters[k] = () => c.checked; grid.append(h('label', { class: 'check' }, c, h('span', null, label)));
+      } else if (kind === 'order') {
+        const keys = arg1.split(','), pre = arg2; let list = [];
+        const seen = new Set();
+        for (const p of (plainVal(k) || '').split(',')) { const [n, f] = p.split(':'); if (keys.includes(n) && !seen.has(n)) { seen.add(n); list.push({ n, on: f !== '0' }); } }
+        for (const n of keys) if (!seen.has(n)) list.push({ n, on: true });
+        const box = h('ol', { class: 'orderlist' });
+        const draw = () => box.replaceChildren(...list.map((it, i) => h('li', null,
+          h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: it.on, onchange: (e) => { it.on = e.target.checked; fire(); } }), h('span', null, t(`${pre}.${it.n}`))),
+          h('span', { class: 'mv' }, h('button', { class: 'btn btn-sm', type: 'button', disabled: i === 0, 'aria-label': t('a.up'), onclick: () => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; draw(); fire(); } }, '↑'),
+            h('button', { class: 'btn btn-sm', type: 'button', disabled: i === list.length - 1, 'aria-label': t('a.down'), onclick: () => { [list[i + 1], list[i]] = [list[i], list[i + 1]]; draw(); fire(); } }, '↓')))));
+        draw(); getters[k] = () => list.map((x) => `${x.n}:${x.on ? 1 : 0}`).join(',');
+        grid.append(h('div', { class: 'field' }, h('label', null, label), box));
       } else {
-        const i = h('input', { class: 'input', value: plainVal(k), dir: 'ltr', maxlength: kind === 'url' ? 300 : 12, placeholder: kind === 'url' ? 'https://' : '' });
-        getters[k] = () => i.value.trim(); grid.append(h('div', { class: 'field', style: { maxWidth: kind === 'url' ? 'none' : '240px' } }, h('label', null, label), i));
+        const i = h('input', { class: 'input', value: plainVal(k), dir: kind === 'url' ? 'ltr' : undefined, maxlength: kind === 'url' ? 300 : (k === 'site_name' ? 30 : 12), placeholder: kind === 'url' ? 'https://' : '', oninput: fire });
+        getters[k] = () => i.value.trim(); grid.append(h('div', { class: 'field', style: { maxWidth: kind === 'url' ? 'none' : '300px' } }, h('label', null, label), i));
       }
     }
     sec.append(grid); root.append(sec);
   }
-  const err = h('p', { class: 'msg-err', hidden: true, role: 'alert' });
-  const save = h('button', { class: 'btn btn-primary', type: 'button' }, t('a.save'));
-  save.addEventListener('click', async () => {
-    err.hidden = true; save.disabled = true; save.textContent = t('a.saving');
-    try { await api('PUT', '/api/admin/settings', Object.fromEntries(Object.entries(getters).map(([k, g]) => [k, g()]))); toast(t('a.saved')); }
-    catch (e) { err.textContent = errorText(e) + (e.data && e.data.field ? ` — ${e.data.field}` : ''); err.hidden = false; err.scrollIntoView({ block: 'center' }); }
-    finally { save.disabled = false; save.textContent = t('a.save'); }
+  return { root, getters, all: () => Object.fromEntries(Object.entries(getters).map(([k, g]) => [k, g()])) };
+}
+
+/* debounced draft saver with a visible status */
+function autosaver() {
+  const status = h('span', { class: 'hint autosave' }, ''); let timer = null; const dirty = {}; let inflight = Promise.resolve();
+  const flush = () => {
+    const body = { ...dirty }; for (const k of Object.keys(dirty)) delete dirty[k];
+    if (!Object.keys(body).length) return inflight;
+    status.textContent = t('a.saving');
+    inflight = inflight.then(async () => {
+      try { const d = await api('PUT', '/api/admin/settings', body); pending = d.pending; status.textContent = t('a.autosaved') + ' ✓'; updatePublishBar(); }
+      catch (e) { status.textContent = ''; fail(e); }
+    });
+    return inflight;
+  };
+  return { status, flush, queue(k, v) { dirty[k] = v; status.textContent = '…'; clearTimeout(timer); timer = setTimeout(flush, 700); } };
+}
+function updatePublishBar() { const old = $('.pubbar'); if (old) old.replaceWith(publishBar()); }
+
+async function settingsPage() {
+  const cur = (await api('GET', '/api/admin/settings')).settings; const as = autosaver();
+  const b = settingsBuilder(cur, SET_GROUPS, (k, v) => as.queue(k, v));
+  const save = h('button', { class: 'btn btn-primary', type: 'button', onclick: async () => { save.disabled = true; await as.flush(); save.disabled = false; toast(t('a.saved')); } }, t('a.save'));
+  return h('div', null, h('p', { class: 'hint', style: { marginBlockEnd: '1rem' } }, t('a.draftNote')), b.root, h('div', { class: 'savebar' }, as.status, save));
+}
+
+/* design = controls + live preview iframe (postMessage for instant feedback, drafts auto-saved) */
+async function designPage() {
+  const cur = (await api('GET', '/api/admin/settings')).settings; const as = autosaver();
+  const frame = h('iframe', { class: 'prev-frame', src: '/?preview=1', title: t('a.preview') });
+  const live = {};  // keys changed this session, mirrored to the iframe instantly
+  const post = () => { try { frame.contentWindow.postMessage({ type: 'scrap-preview', settings: live }, location.origin); } catch (e) { /* not loaded yet */ } };
+  const toLive = (k, v) => { live[k] = (v && typeof v === 'object') ? v : { ar: String(v), en: String(v) }; if (typeof v === 'boolean') live[k] = { ar: v ? '1' : '', en: v ? '1' : '' }; };
+  const b = settingsBuilder(cur, DESIGN_GROUPS, (k, v) => { as.queue(k, v); toLive(k, v); post(); });
+  frame.addEventListener('load', () => { if (Object.keys(live).length) post(); });
+  const dev = (w) => h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { frame.style.width = w; } }, w === '100%' ? '🖥' : w === '820px' ? '▭' : '📱');
+  const bar = h('div', { class: 'toolbar' }, h('span', { class: 'hint' }, t('a.device')), dev('100%'), dev('820px'), dev('390px'),
+    h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => { await as.flush(); frame.src = '/?preview=1'; } }, t('a.reloadPrev')), as.status);
+  return h('div', { class: 'design-split' }, h('div', { class: 'design-controls' }, h('p', { class: 'hint', style: { marginBlockEnd: '1rem' } }, t('a.draftNote')), b.root),
+    h('div', { class: 'design-preview' }, bar, h('div', { class: 'frame-wrap' }, frame)));
+}
+
+/* discord: private settings (webhook is write-only) */
+async function discordPage() {
+  const d = await api('GET', '/api/admin/discord');
+  const root = h('div'); const err = h('p', { class: 'msg-err', hidden: true });
+  const inp = (v, o = {}) => h('input', { class: 'input', value: v || '', dir: 'ltr', ...o });
+  const hook = inp('', { placeholder: d.webhook_set ? d.webhook_hint : 'https://discord.com/api/webhooks/…', autocomplete: 'off', type: 'password' });
+  const mention = inp(d.discord_mention, { maxlength: 25 }), chan = inp(d.discord_ticket_channel, { maxlength: 60 });
+  const mkT = (v, ph, l) => { const el = h('textarea', { class: 'input', rows: 5, placeholder: ph, dir: l === 'ar' ? 'rtl' : 'ltr' }); el.value = v || ''; return el; };
+  const tAr = mkT(d.discord_template_ar, d.templates_default.ar, 'ar'), tEn = mkT(d.discord_template_en, d.templates_default.en, 'en');
+  const nOrd = h('input', { type: 'checkbox', checked: d.discord_notify_orders !== '0' }), nApp = h('input', { type: 'checkbox', checked: d.discord_notify_applications === '1' });
+  const status = h('p', { class: 'hint' }, `${t('a.lastStatus')}: ${d.last_status || '—'}`);
+  const state = h('span', { class: 'pill ' + (d.webhook_set ? 'ok' : 'warn') }, d.webhook_set ? t('a.webhookSet') : t('a.webhookNone'));
+  const reload = () => route();
+  const save = h('button', { class: 'btn btn-primary', type: 'button', onclick: async () => {
+    err.hidden = true;
+    try { await api('PUT', '/api/admin/discord', { discord_webhook: hook.value.trim(), discord_mention: mention.value.trim(), discord_ticket_channel: chan.value.trim(), discord_template_ar: tAr.value, discord_template_en: tEn.value,
+      discord_notify_orders: nOrd.checked, discord_notify_applications: nApp.checked }); toast(t('a.saved')); reload(); } catch (e) { err.textContent = errorText(e) + (e.data && e.data.field ? ` — ${e.data.field}` : ''); err.hidden = false; }
+  } }, t('a.save'));
+  const test = h('button', { class: 'btn', type: 'button', onclick: async () => { try { const r = await api('POST', '/api/admin/discord/test', { lang: getLang() }); r.ok ? toast(t('a.testOk')) : toast(r.status, 'err'); reload(); } catch (e) { fail(e); } } }, t('a.testHook'));
+  const clear = h('button', { class: 'btn btn-danger', type: 'button', onclick: async () => { if (await confirmBox(t('a.confirmDelete'), t('a.clearWebhook'))) { try { await api('PUT', '/api/admin/discord', { clear_webhook: true }); reload(); } catch (e) { fail(e); } } } }, t('a.clearWebhook'));
+  const fld = (l, n, hint) => h('div', { class: 'field' }, h('label', null, l), n, hint ? h('small', { class: 'hint' }, hint) : null);
+  root.append(h('p', { class: 'hint', style: { marginBlockEnd: '1rem' } }, t('a.discordNote')),
+    h('div', { class: 'panel setting-block' }, h('h2', null, t('a.discord')), h('div', { style: { display: 'grid', gap: '1rem' } },
+      h('div', null, state), fld(t('a.webhook'), hook, t('a.webhookHint')), fld(t('a.mention'), mention), fld(t('a.ticketChannel'), chan),
+      h('label', { class: 'check' }, nOrd, h('span', null, t('a.notifyOrders'))), h('label', { class: 'check' }, nApp, h('span', null, t('a.notifyApps'))))),
+    h('div', { class: 'panel setting-block' }, h('div', { style: { display: 'grid', gap: '1rem' } }, fld(t('a.tplAr'), tAr, t('a.tplHint')), fld(t('a.tplEn'), tEn))),
+    err, status, h('div', { class: 'savebar' }, d.webhook_set ? clear : null, d.webhook_set ? test : null, save));
+  return root;
+}
+
+/* ranks (roles) and their permissions */
+async function rolesPage() {
+  const root = h('div'), list = h('div');
+  const edit = async (r) => {
+    const all = (await api('GET', '/api/admin/roles')).all;
+    const ar = h('input', { class: 'input', dir: 'rtl', value: r ? r.name_ar : '' }), en = h('input', { class: 'input', dir: 'ltr', value: r ? r.name_en : '' });
+    const boxes = all.map((p) => ({ p, el: h('input', { type: 'checkbox', checked: r ? r.permissions.includes(p) : false }) }));
+    const err = h('p', { class: 'msg-err', hidden: true }); const save = h('button', { class: 'btn btn-primary', type: 'button' }, t('a.save'));
+    const m = modal(t(r ? 'a.edit' : 'a.newRole'), h('div', { style: { display: 'grid', gap: '1rem' } },
+      h('div', { class: 'pair' }, h('div', { class: 'field' }, h('label', null, t('a.name'), h('span', { class: 'tagl' }, 'AR')), ar), h('div', { class: 'field' }, h('label', null, t('a.name'), h('span', { class: 'tagl' }, 'EN')), en)),
+      h('h3', { class: 'section-h' }, t('a.permissions')), h('div', { class: 'permgrid' }, boxes.map(({ p, el }) => h('label', { class: 'check' }, el, h('span', null, t('p.' + p))))), err),
+      (close) => [h('button', { class: 'btn', type: 'button', onclick: close }, t('a.cancel')), save], { wide: true });
+    save.addEventListener('click', async () => {
+      const body = { name_ar: ar.value, name_en: en.value, permissions: boxes.filter((x) => x.el.checked).map((x) => x.p) };
+      try { await (r ? api('PUT', `/api/admin/roles/${r.id}`, body) : api('POST', '/api/admin/roles', body)); m.close(); toast(t('a.saved')); load(); } catch (e) { err.textContent = errorText(e); err.hidden = false; }
+    });
+  };
+  root.append(h('p', { class: 'hint', style: { marginBlockEnd: '1rem' } }, t('a.rolesHint')), h('div', { class: 'toolbar' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => edit(null) }, '+ ', t('a.newRole'))), list);
+  async function load() {
+    const d = await api('GET', '/api/admin/roles');
+    list.replaceChildren(h('div', { class: 'table-wrap' }, h('table', null, h('thead', null, h('tr', null, h('th', null, t('a.name')), h('th', null, t('a.permissions')), h('th', null, t('a.usersCount')), h('th', { class: 'actions' }, t('a.actions')))),
+      h('tbody', null, d.items.map((r) => h('tr', null, h('td', { class: 'title-cell' }, nm(r, 'name')), h('td', null, r.permissions.map((p) => h('span', { class: 'pill', style: { marginInlineEnd: '.25rem' } }, t('p.' + p)))), h('td', null, r.users),
+        h('td', { class: 'actions' }, h('button', { class: 'btn btn-sm', type: 'button', onclick: () => edit(r) }, t('a.edit')),
+          h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: async () => { if (await confirmBox(t('a.confirmDelete'))) { try { await api('DELETE', `/api/admin/roles/${r.id}`); load(); } catch (e) { fail(e); } } } }, t('a.delete')))))))));
+  }
+  await load(); return root;
+}
+
+/* edit log with undo */
+async function auditPage() {
+  const root = h('div'), list = h('div');
+  async function load() {
+    const d = await api('GET', '/api/admin/audit?limit=150');
+    list.replaceChildren(h('div', { class: 'table-wrap' }, h('table', null, h('thead', null, h('tr', null, h('th', null, t('a.date')), h('th', null, t('a.user')), h('th', null, t('a.action')), h('th', null, t('a.entity')), h('th', { class: 'actions' }, t('a.actions')))),
+      h('tbody', null, d.items.map((r) => h('tr', null, h('td', null, fmtDate(r.created_at)), h('td', null, r.username), h('td', null, h('span', { class: 'pill' }, t('ac.' + r.action))), h('td', { class: 'title-cell' }, `${r.entity}${r.label ? ' · ' + r.label : ''}`),
+        h('td', { class: 'actions' }, r.undone ? h('span', { class: 'hint' }, t('a.undone')) : r.undoable ? h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => {
+          if (!(await confirmBox(t('a.confirmUndo'), t('a.undo'), 'btn-primary'))) return;
+          try { await api('POST', `/api/admin/audit/${r.id}/undo`); toast(t('a.undone')); load(); } catch (e) { fail(e); } } }, t('a.undo')) : null)))))));
+  }
+  root.append(list); await load(); return root;
+}
+
+/* backup & restore */
+async function backupPage() {
+  const err = h('p', { class: 'msg-err', hidden: true }); const fileIn = h('input', { type: 'file', accept: '.zip,application/zip', hidden: true });
+  fileIn.addEventListener('change', async () => {
+    const f = fileIn.files[0]; fileIn.value = ''; if (!f) return;
+    if (!(await confirmBox(t('a.confirmRestore'), t('a.restoreBtn'), 'btn-primary'))) return;
+    err.hidden = true;
+    try { await api('POST', '/api/admin/restore', f, true); toast(t('a.restored')); route(); } catch (e) { err.textContent = errorText(e); err.hidden = false; }
   });
-  root.append(err, h('div', { class: 'savebar' }, save)); return root;
+  return h('div', { class: 'grid2' },
+    h('div', { class: 'panel' }, h('h2', null, t('a.backupTitle')), h('p', { class: 'hint', style: { marginBlockEnd: '1rem' } }, t('a.backupText')),
+      h('a', { class: 'btn btn-primary', href: '/api/admin/backup', download: '' }, t('a.download'))),
+    h('div', { class: 'panel' }, h('h2', null, t('a.restoreTitle')), h('p', { class: 'hint', style: { marginBlockEnd: '1rem' } }, t('a.restoreText')),
+      h('button', { class: 'btn', type: 'button', onclick: () => fileIn.click() }, t('a.restoreBtn')), fileIn, err));
 }
 
 /* account + users */
@@ -431,23 +699,32 @@ async function accountPage() {
 }
 async function usersPage() {
   const root = h('div'), list = h('div');
+  const roles = (await api('GET', '/api/admin/roles')).items;
+  const roleSel = (cur) => { const el = h('select', { class: 'input' }, h('option', { value: '' }, t('a.noRole')), roles.map((r) => h('option', { value: r.id }, nm(r, 'name')))); el.value = cur || ''; return el; };
   const add = h('button', { class: 'btn btn-primary', type: 'button', onclick: () => {
-    const u = h('input', { class: 'input', dir: 'ltr', autocomplete: 'off' }), p = h('input', { class: 'input', type: 'password', dir: 'ltr', autocomplete: 'new-password' }), err = h('p', { class: 'msg-err', hidden: true });
+    const u = h('input', { class: 'input', dir: 'ltr', autocomplete: 'off' }), p = h('input', { class: 'input', type: 'password', dir: 'ltr', autocomplete: 'new-password' }), rs = roleSel(''), err = h('p', { class: 'msg-err', hidden: true });
     const save = h('button', { class: 'btn btn-primary', type: 'button' }, t('a.save'));
-    const m = modal(t('a.newAdmin'), h('div', { style: { display: 'grid', gap: '1rem' } }, h('div', { class: 'field' }, h('label', null, t('a.username')), u), h('div', { class: 'field' }, h('label', null, t('a.password')), p, h('small', { class: 'hint' }, t('a.pwHint') + ' ' + t('a.usersHint'))), err),
-      (close) => [h('button', { class: 'btn', type: 'button', onclick: close }, t('a.cancel')), save]);
-    save.addEventListener('click', async () => { try { await api('POST', '/api/admin/users', { username: u.value, password: p.value }); m.close(); toast(t('a.saved')); load(); } catch (e) { err.textContent = errorText(e); err.hidden = false; } });
+    const m = modal(t('a.newAdmin'), h('div', { style: { display: 'grid', gap: '1rem' } }, h('div', { class: 'field' }, h('label', null, t('a.username')), u), h('div', { class: 'field' }, h('label', null, t('a.password')), p, h('small', { class: 'hint' }, t('a.pwHint') + ' ' + t('a.usersHint'))),
+      h('div', { class: 'field' }, h('label', null, t('a.assignRole')), rs), err), (close) => [h('button', { class: 'btn', type: 'button', onclick: close }, t('a.cancel')), save]);
+    save.addEventListener('click', async () => { try { await api('POST', '/api/admin/users', { username: u.value, password: p.value, role_id: rs.value || null }); m.close(); toast(t('a.saved')); load(); } catch (e) { err.textContent = errorText(e); err.hidden = false; } });
   } }, '+ ', t('a.newAdmin'));
   root.append(h('div', { class: 'toolbar' }, add), list);
+  const rname = (u) => u.role === 'owner' ? t('a.owner') : (roles.find((r) => r.id === u.role_id) ? nm(roles.find((r) => r.id === u.role_id), 'name') : t('a.noRole'));
   async function load() {
     const d = await api('GET', '/api/admin/users');
     list.replaceChildren(h('div', { class: 'table-wrap' }, h('table', null, h('thead', null, h('tr', null, h('th', null, t('a.username')), h('th', null, t('a.role')), h('th', null, t('a.lastLogin')), h('th', { class: 'actions' }, t('a.actions')))),
-      h('tbody', null, d.items.map((u) => h('tr', null, h('td', { class: 'title-cell' }, u.username), h('td', null, h('span', { class: 'pill' }, t(u.role === 'owner' ? 'a.owner' : 'a.admin'))), h('td', null, u.last_login ? fmtDate(u.last_login) : '—'),
-        h('td', { class: 'actions' }, h('button', { class: 'btn btn-sm', type: 'button', onclick: () => {
-          const p = h('input', { class: 'input', type: 'password', dir: 'ltr', autocomplete: 'new-password' }), err = h('p', { class: 'msg-err', hidden: true }), save = h('button', { class: 'btn btn-primary', type: 'button' }, t('a.save'));
-          const m = modal(t('a.resetPw') + ': ' + u.username, h('div', { class: 'field' }, h('label', null, t('a.newPw')), p, h('small', { class: 'hint' }, t('a.pwHint')), err), (close) => [h('button', { class: 'btn', type: 'button', onclick: close }, t('a.cancel')), save]);
-          save.addEventListener('click', async () => { try { await api('PUT', `/api/admin/users/${u.id}`, { password: p.value }); m.close(); toast(t('a.saved')); } catch (e) { err.textContent = errorText(e); err.hidden = false; } });
-        } }, t('a.resetPw')), u.username === me.username ? null : h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: async () => { if (await confirmBox(t('a.confirmDelete'))) { try { await api('DELETE', `/api/admin/users/${u.id}`); load(); } catch (e) { fail(e); } } } }, t('a.delete')))))))));
+      h('tbody', null, d.items.map((u) => h('tr', null, h('td', { class: 'title-cell' }, u.username), h('td', null, h('span', { class: 'pill' }, rname(u))), h('td', null, u.last_login ? fmtDate(u.last_login) : '—'),
+        h('td', { class: 'actions' },
+          u.role === 'owner' ? null : h('button', { class: 'btn btn-sm', type: 'button', onclick: () => {
+            const rs = roleSel(u.role_id), err = h('p', { class: 'msg-err', hidden: true }), save = h('button', { class: 'btn btn-primary', type: 'button' }, t('a.save'));
+            const m = modal(t('a.setRole') + ': ' + u.username, h('div', { class: 'field' }, h('label', null, t('a.assignRole')), rs, err), (close) => [h('button', { class: 'btn', type: 'button', onclick: close }, t('a.cancel')), save]);
+            save.addEventListener('click', async () => { try { await api('PUT', `/api/admin/users/${u.id}`, { role_id: rs.value || null }); m.close(); toast(t('a.saved')); load(); } catch (e) { err.textContent = errorText(e); err.hidden = false; } });
+          } }, t('a.setRole')),
+          h('button', { class: 'btn btn-sm', type: 'button', onclick: () => {
+            const p = h('input', { class: 'input', type: 'password', dir: 'ltr', autocomplete: 'new-password' }), err = h('p', { class: 'msg-err', hidden: true }), save = h('button', { class: 'btn btn-primary', type: 'button' }, t('a.save'));
+            const m = modal(t('a.resetPw') + ': ' + u.username, h('div', { class: 'field' }, h('label', null, t('a.newPw')), p, h('small', { class: 'hint' }, t('a.pwHint')), err), (close) => [h('button', { class: 'btn', type: 'button', onclick: close }, t('a.cancel')), save]);
+            save.addEventListener('click', async () => { try { await api('PUT', `/api/admin/users/${u.id}`, { password: p.value }); m.close(); toast(t('a.saved')); } catch (e) { err.textContent = errorText(e); err.hidden = false; } });
+          } }, t('a.resetPw')), u.username === me.username || u.role === 'owner' ? null : h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: async () => { if (await confirmBox(t('a.confirmDelete'))) { try { await api('DELETE', `/api/admin/users/${u.id}`); load(); } catch (e) { fail(e); } } } }, t('a.delete')))))))));
   }
   await load(); return root;
 }
@@ -459,10 +736,11 @@ async function route() {
   if (!me) return;
   let page = (location.hash.replace(/^#\/?/, '') || 'dashboard').split('/')[0];
   if (me.must_change) page = 'account';
-  if (!NAV.some(([k, r]) => k === page && (r !== 'owner' || me.role === 'owner'))) page = 'dashboard';
+  if (!NAV.some(([k, r]) => k === page && allowed(r))) page = 'dashboard';
+  await refreshPending();
   shell(page, h('div', { class: 'loading' }, '…'));
   try {
-    const view = await ({ dashboard, account: accountPage, media: mediaPage, settings: settingsPage, users: usersPage }[page] || PAGES[page])();
+    const view = await ({ dashboard, account: accountPage, media: mediaPage, settings: settingsPage, design: designPage, discord: discordPage, roles: rolesPage, audit: auditPage, backup: backupPage, users: usersPage }[page] || PAGES[page])();
     if (!me) return;
     if (page !== 'dashboard') await refreshCounts();
     shell(page, view);
