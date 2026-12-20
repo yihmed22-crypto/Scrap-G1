@@ -5,9 +5,20 @@ request and is NOT saved anywhere. Needs internet (Discord API), so run it on a 
 """
 import json, sys, urllib.request, urllib.error, getpass
 
+try:  # phone keyboards can send stray non-UTF-8 bytes; ignore them instead of crashing
+    sys.stdin.reconfigure(errors="ignore")
+except Exception:
+    pass
+
 SITE = (input("Site URL [https://g1.pythonanywhere.com]: ").strip() or "https://g1.pythonanywhere.com").rstrip("/")
-APP_ID = input("Application ID: ").strip()
-TOKEN = getpass.getpass("Bot Token (hidden while typing): ").strip()
+if not SITE.startswith("http"):
+    SITE = "https://g1.pythonanywhere.com"
+APP_ID = "".join(ch for ch in input("Application ID: ") if ch.isdigit())
+if not APP_ID:
+    sys.exit("Application ID is empty. Paste the number (digits only) and try again.")
+TOKEN = "".join(getpass.getpass("Bot Token (hidden while typing): ").split())
+if len(TOKEN) < 50:
+    sys.exit("Token looks empty/too short. Copy the full token and try again.")
 
 cats = []
 try:
