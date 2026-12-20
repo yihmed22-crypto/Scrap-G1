@@ -3,7 +3,7 @@
 Needs: Application ID and Bot Token (Discord Developer Portal). The token is only used for this one
 request and is NOT saved anywhere. Needs internet (Discord API), so run it on a normal computer.
 """
-import json, sys, urllib.request, urllib.error, getpass
+import json, os, sys, urllib.request, urllib.error, getpass
 
 try:  # phone keyboards can send stray non-UTF-8 bytes; ignore them instead of crashing
     sys.stdin.reconfigure(errors="ignore")
@@ -17,7 +17,12 @@ if not SITE.startswith("http"):
 APP_ID = "".join(ch for ch in (ARG_ID or input("Application ID: ")) if ch.isdigit())
 if not APP_ID:
     sys.exit("Application ID is empty. Paste the number (digits only) and try again.")
-TOKEN = "".join(getpass.getpass("Bot Token (hidden while typing): ").split())
+TOKEN_FILE = os.path.expanduser("~/discord_token.txt")   # easier on phones: paste the token into this file
+if os.path.exists(TOKEN_FILE):
+    TOKEN = "".join(open(TOKEN_FILE, encoding="utf-8", errors="ignore").read().split())
+    print("Using token from", TOKEN_FILE, "(the file is deleted after this run)")
+else:
+    TOKEN = "".join(getpass.getpass("Bot Token (hidden while typing): ").split())
 print("Token received: %d characters" % len(TOKEN))
 if len(TOKEN) < 50:
     sys.exit("Token looks empty/too short. Copy the full token and try again.")
@@ -36,6 +41,9 @@ if cats:
     opt["choices"] = cats
 cmd = [{"name": "shop", "name_localizations": {"ar": "متجر"}, "type": 1,
         "description": "Open the SCRAP shop", "description_localizations": {"ar": "افتح متجر سكراب"}, "options": [opt]}]
+
+import atexit
+atexit.register(lambda: os.path.exists(TOKEN_FILE) and os.remove(TOKEN_FILE))
 
 req = urllib.request.Request(f"https://discord.com/api/v10/applications/{APP_ID}/commands", method="PUT",
                              data=json.dumps(cmd).encode(),
