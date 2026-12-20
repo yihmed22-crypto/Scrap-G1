@@ -250,6 +250,7 @@ PRIVATE_KEYS = {
     "discord_template_en": resources.F("long", max=800),
     "discord_notify_orders": resources.F("bool", default=1),
     "discord_notify_applications": resources.F("bool"),
+    "discord_public_key": resources.F("text", max=64),
 }
 WEBHOOK_RE = re.compile(r"^https://(discord|discordapp)\.com/api/webhooks/\d+/[A-Za-z0-9_\-]+$")
 DEFAULT_TEMPLATE = {
@@ -297,6 +298,12 @@ def private_save(data):
             if v and not re.fullmatch(r"\d{5,25}", v):
                 raise ApiError(400, "invalid_field", field=k)
             cleaned[k] = v
+            continue
+        if k == "discord_public_key":
+            v = PRIVATE_KEYS[k].clean(k, v).strip()
+            if v and not re.fullmatch(r"[0-9a-fA-F]{64}", v):
+                raise ApiError(400, "invalid_field", field=k)
+            cleaned[k] = v.lower()
             continue
         cleaned[k] = str(PRIVATE_KEYS[k].clean(k, v))
     with db.tx():

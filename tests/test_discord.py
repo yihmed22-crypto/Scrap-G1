@@ -1,0 +1,90 @@
+"""In-Discord shop (HTTP interactions): Ed25519 verification, /shop, select, order modal."""
+import json, os, sys, time, unittest
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from test_api import Base, Client
+
+try:
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives import serialization
+except Exception:  # pragma: no cover
+    Ed25519PrivateKey = None
+
+
+@unittest.skipIf(Ed25519PrivateKey is None, "cryptography not installed")
+class TestDiscordShop(Base):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.sk = Ed25519PrivateKey.generate()
+        cls.pk = cls.sk.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+
+    def call(self, body, sign=True, key=None, ts=None):
+        raw = json.dumps(body).encode(); ts = ts or str(int(time.time()))
+        h = {}
+        if sign:
+            h = {"X-Signature-Ed25519": (key or self.sk).sign(ts.encode() + raw).hex(), "X-Signature-Timestamp": ts}
+        return Client().req("POST", "/api/discord/interactions", headers=h, raw=raw)
+
+    def test_01_pure_verifier_matches_library(self):
+        from scrap.discord_bot import ed25519_verify
+        for i in range(4):
+            k = Ed25519PrivateKey.generate(); pub = k.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+            m = os.urandom(20 + i); sig = k.sign(m)
+            self.assertTrue(ed25519_verify(pub, m, sig))
+            self.assertFalse(ed25519_verify(pub, m + b"x", sig))
+            bad = bytearray(sig); bad[5] ^= 1
+            self.assertFalse(ed25519_verify(pub, m, bytes(bad)))
+        self.assertFalse(ed25519_verify(b"\0" * 32, b"m", b"\0" * 64))
+        self.assertFalse(ed25519_verify(b"\1", b"m", b"\0" * 64))
+
+    def test_02_requires_key_and_signature(self):
+        self.assertEqual(self.call({"type": 1})[0], 401)                       # no key configured
+        a = self.admin_c
+        self.assertEqual(a.admin("PUT", "/api/admin/discord", {"discord_public_key": "zz"})[0], 400)
+        self.assertEqual(a.admin("PUT", "/api/admin/discord", {"discord_public_key": self.pk})[0], 200)
+        s, _, _, js = self.call({"type": 1}); self.assertEqual((s, js), (200, {"type": 1}))   # PING
+        self.assertEqual(self.call({"type": 1}, sign=False)[0], 401)
+        self.assertEqual(self.call({"type": 1}, key=Ed25519PrivateKey.generate())[0], 401)
+        raw = json.dumps({"type": 1}).encode()
+        s = Client().req("POST", "/api/discord/interactions", raw=raw + b" ",
+                         headers={"X-Signature-Ed25519": self.sk.sign(b"1" + raw).hex(), "X-Signature-Timestamp": "1"})[0]
+        self.assertEqual(s, 401)                                               # body tampered
+
+    def test_03_shop_pick_order(self):
+        self.admin_c.admin("PUT", "/api/admin/discord", {"discord_public_key": self.pk})
+        s, _, _, js = self.call({"type": 2, "locale": "ar", "data": {"name": "shop"}})
+        self.assertEqual(s, 200); self.assertEqual(js["type"], 4)
+        menu = js["data"]["components"][0]["components"][0]
+        self.assertEqual(menu["custom_id"], "pick"); self.assertTrue(1 <= len(menu["options"]) <= 25)
+        self.assertIn("SCRAP", js["data"]["embeds"][0]["description"])
+        slug = menu["options"][0]["value"]
+        s, _, _, js = self.call({"type": 2, "locale": "en-US", "data": {"name": "shop", "options": [{"name": "category", "value": "nope"}]}})
+        self.assertIn("No items", js["data"]["content"])
+        s, _, _, js = self.call({"type": 3, "locale": "ar", "data": {"custom_id": "pick", "values": [slug]}})
+        self.assertEqual(js["data"]["flags"], 64)
+        btn = js["data"]["components"][0]["components"][0]; self.assertEqual(btn["custom_id"], "order:" + slug)
+        s, _, _, js = self.call({"type": 3, "data": {"custom_id": btn["custom_id"]}})
+        self.assertEqual(js["type"], 9)
+        self.assertEqual([c["components"][0]["custom_id"] for c in js["data"]["components"]], ["ign", "note"])
+        sub = {"type": 5, "locale": "ar", "member": {"user": {"id": "123456789", "username": "tester"}},
+               "data": {"custom_id": "om:" + slug, "components": [
+                   {"type": 1, "components": [{"type": 4, "custom_id": "ign", "value": "Buyer1"}]},
+                   {"type": 1, "components": [{"type": 4, "custom_id": "note", "value": "hello"}]}]}}
+        s, _, _, js = self.call(sub); self.assertEqual(s, 200); self.assertIn("✅", js["data"]["content"])
+        orders = self.admin_c.admin("GET", "/api/admin/orders")[3]["items"]
+        o = [x for x in orders if x["buyer"] == "Buyer1"][0]
+        self.assertEqual((o["discord"], o["note"]), ("tester", "hello"))
+        s, _, _, js = self.call({**sub, "data": {**sub["data"], "custom_id": "om:no-such"}})
+        self.assertIn("غير متوفر", js["data"]["content"])
+        self.assertEqual(self.call({"type": 99})[1] if False else self.call({"type": 99})[0], 200)
+
+    def test_04_shop_soon_mode(self):
+        a = self.admin_c
+        a.admin("PUT", "/api/admin/discord", {"discord_public_key": self.pk})
+        a.admin("PUT", "/api/admin/settings", {"shop_soon": "1"}); a.admin("POST", "/api/admin/publish")
+        s, _, _, js = self.call({"type": 2, "locale": "ar", "data": {"name": "shop"}})
+        self.assertIn("قريباً", js["data"]["content"])
+
+
+if __name__ == "__main__":
+    unittest.main()

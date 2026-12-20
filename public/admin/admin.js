@@ -84,6 +84,7 @@ const A = {
   'a.default': ['(فارغ = الافتراضي)', '(empty = default)'], 'a.up': ['أعلى', 'Up'], 'a.down': ['أسفل', 'Down'], 'a.device': ['الجهاز', 'Device'], 'a.reloadPrev': ['تحديث المعاينة', 'Reload preview'], 'a.openPrev': ['فتح المعاينة بنافذة', 'Open preview in tab'],
   'ft.cairo': ['Cairo (الافتراضي)', 'Cairo (default)'], 'ft.system': ['خط النظام', 'System font'], 'ft.serif': ['Serif', 'Serif'], 'ft.rajdhani': ['Rajdhani (الافتراضي)', 'Rajdhani (default)'], 'ft.inter': ['Inter', 'Inter'], 'ft.mono': ['Mono', 'Monospace'],
   'a.webhook': ['رابط الويب هوك', 'Webhook URL'], 'a.webhookSet': ['الويب هوك محفوظ', 'Webhook saved'], 'a.webhookNone': ['لا يوجد ويب هوك', 'No webhook set'], 'a.webhookHint': ['من إعدادات القناة في ديسكورد ← التكاملات ← ويب هوك. لا يُعرض الرابط بعد الحفظ.', 'Discord channel settings → Integrations → Webhooks. The URL is never shown again after saving.'],
+  'a.pubkey': ['مفتاح ديسكورد العام (للمتجر داخل ديسكورد)', 'Discord Public Key (for the in-Discord shop)'], 'a.pubkeyHint': ['من بوابة المطورين ← تطبيقك ← General Information ← Public Key. رابط نقطة التفاعلات: /api/discord/interactions', 'Developer Portal → your app → General Information → Public Key. Interactions endpoint: /api/discord/interactions'],
   'a.mention': ['معرّف رتبة للمنشن (اختياري)', 'Role ID to ping (optional)'], 'a.ticketChannel': ['اسم قناة التذاكر', 'Ticket channel name'], 'a.tplAr': ['قالب رسالة الطلب (عربي)', 'Order message template (Arabic)'], 'a.tplEn': ['قالب رسالة الطلب (إنجليزي)', 'Order message template (English)'],
   'a.tplHint': ['المتغيرات: {order_id} {product} {qty} {total} {buyer} {discord} {note}. اتركه فارغًا للقالب الافتراضي.', 'Variables: {order_id} {product} {qty} {total} {buyer} {discord} {note}. Leave empty for the default.'],
   'a.notifyOrders': ['إرسال الطلبات الجديدة إلى ديسكورد', 'Send new orders to Discord'], 'a.notifyApps': ['إرسال طلبات الانضمام إلى ديسكورد', 'Send join applications to Discord'],
@@ -597,7 +598,7 @@ async function discordPage() {
   const root = h('div'); const err = h('p', { class: 'msg-err', hidden: true });
   const inp = (v, o = {}) => h('input', { class: 'input', value: v || '', dir: 'ltr', ...o });
   const hook = inp('', { placeholder: d.webhook_set ? d.webhook_hint : 'https://discord.com/api/webhooks/…', autocomplete: 'off', type: 'password' });
-  const mention = inp(d.discord_mention, { maxlength: 25 }), chan = inp(d.discord_ticket_channel, { maxlength: 60 });
+  const mention = inp(d.discord_mention, { maxlength: 25 }), chan = inp(d.discord_ticket_channel, { maxlength: 60 }), pubkey = inp(d.discord_public_key, { maxlength: 64, placeholder: 'Public Key (64 hex)' });
   const mkT = (v, ph, l) => { const el = h('textarea', { class: 'input', rows: 5, placeholder: ph, dir: l === 'ar' ? 'rtl' : 'ltr' }); el.value = v || ''; return el; };
   const tAr = mkT(d.discord_template_ar, d.templates_default.ar, 'ar'), tEn = mkT(d.discord_template_en, d.templates_default.en, 'en');
   const nOrd = h('input', { type: 'checkbox', checked: d.discord_notify_orders !== '0' }), nApp = h('input', { type: 'checkbox', checked: d.discord_notify_applications === '1' });
@@ -606,7 +607,7 @@ async function discordPage() {
   const reload = () => route();
   const save = h('button', { class: 'btn btn-primary', type: 'button', onclick: async () => {
     err.hidden = true;
-    try { await api('PUT', '/api/admin/discord', { discord_webhook: hook.value.trim(), discord_mention: mention.value.trim(), discord_ticket_channel: chan.value.trim(), discord_template_ar: tAr.value, discord_template_en: tEn.value,
+    try { await api('PUT', '/api/admin/discord', { discord_webhook: hook.value.trim(), discord_mention: mention.value.trim(), discord_ticket_channel: chan.value.trim(), discord_public_key: pubkey.value.trim(), discord_template_ar: tAr.value, discord_template_en: tEn.value,
       discord_notify_orders: nOrd.checked, discord_notify_applications: nApp.checked }); toast(t('a.saved')); reload(); } catch (e) { err.textContent = errorText(e) + (e.data && e.data.field ? ` — ${e.data.field}` : ''); err.hidden = false; }
   } }, t('a.save'));
   const test = h('button', { class: 'btn', type: 'button', onclick: async () => { try { const r = await api('POST', '/api/admin/discord/test', { lang: getLang() }); r.ok ? toast(t('a.testOk')) : toast(r.status, 'err'); reload(); } catch (e) { fail(e); } } }, t('a.testHook'));
@@ -614,7 +615,7 @@ async function discordPage() {
   const fld = (l, n, hint) => h('div', { class: 'field' }, h('label', null, l), n, hint ? h('small', { class: 'hint' }, hint) : null);
   root.append(h('p', { class: 'hint', style: { marginBlockEnd: '1rem' } }, t('a.discordNote')),
     h('div', { class: 'panel setting-block' }, h('h2', null, t('a.discord')), h('div', { style: { display: 'grid', gap: '1rem' } },
-      h('div', null, state), fld(t('a.webhook'), hook, t('a.webhookHint')), fld(t('a.mention'), mention), fld(t('a.ticketChannel'), chan),
+      h('div', null, state), fld(t('a.webhook'), hook, t('a.webhookHint')), fld(t('a.mention'), mention), fld(t('a.ticketChannel'), chan), fld(t('a.pubkey'), pubkey, t('a.pubkeyHint')),
       h('label', { class: 'check' }, nOrd, h('span', null, t('a.notifyOrders'))), h('label', { class: 'check' }, nApp, h('span', null, t('a.notifyApps'))))),
     h('div', { class: 'panel setting-block' }, h('div', { style: { display: 'grid', gap: '1rem' } }, fld(t('a.tplAr'), tAr, t('a.tplHint')), fld(t('a.tplEn'), tEn))),
     err, status, h('div', { class: 'savebar' }, d.webhook_set ? clear : null, d.webhook_set ? test : null, save));

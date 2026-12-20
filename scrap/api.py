@@ -331,6 +331,12 @@ def order_create(req):
     return {"ok": True, "id": o["id"]}
 
 
+@route("POST", "/api/discord/interactions")
+def discord_interactions(req):
+    from . import discord_bot
+    return discord_bot.interactions(req)
+
+
 @route("POST", "/api/hit")
 def hit(req):
     if security.limiter.hit("hit:" + req.ip, 120, 60):
