@@ -59,7 +59,7 @@ class TestDiscordShop(Base):
         self.assertIn("SCRAP", js["data"]["embeds"][0]["description"])
         slug = menu["options"][0]["value"]
         s, _, _, js = self.call({"type": 2, "locale": "en-US", "data": {"name": "shop", "options": [{"name": "category", "value": "nope"}]}})
-        self.assertIn("No items", js["data"]["content"])
+        self.assertIn("لا توجد", js["data"]["content"])  # Arabic regardless of Discord locale
         s, _, _, js = self.call({"type": 3, "locale": "ar", "data": {"custom_id": "pick", "values": [slug]}})
         self.assertEqual(js["data"]["flags"], 64)
         btn = js["data"]["components"][0]["components"][0]; self.assertEqual(btn["custom_id"], "order:" + slug)

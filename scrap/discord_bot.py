@@ -117,8 +117,7 @@ TXT = {
 
 
 def _lang(it):
-    loc = str(it.get("locale") or it.get("guild_locale") or "ar")
-    return "en" if loc.lower().startswith("en") else "ar"
+    return "ar"  # the in-Discord shop is Arabic-only
 
 
 def _name(p, lang):
