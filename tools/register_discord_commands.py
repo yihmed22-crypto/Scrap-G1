@@ -18,6 +18,7 @@ APP_ID = "".join(ch for ch in (ARG_ID or input("Application ID: ")) if ch.isdigi
 if not APP_ID:
     sys.exit("Application ID is empty. Paste the number (digits only) and try again.")
 TOKEN = "".join(getpass.getpass("Bot Token (hidden while typing): ").split())
+print("Token received: %d characters" % len(TOKEN))
 if len(TOKEN) < 50:
     sys.exit("Token looks empty/too short. Copy the full token and try again.")
 
