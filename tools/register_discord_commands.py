@@ -10,10 +10,11 @@ try:  # phone keyboards can send stray non-UTF-8 bytes; ignore them instead of c
 except Exception:
     pass
 
-SITE = (input("Site URL [https://g1.pythonanywhere.com]: ").strip() or "https://g1.pythonanywhere.com").rstrip("/")
+ARG_ID = sys.argv[1] if len(sys.argv) > 1 else ""   # optional: python3 register_discord_commands.py <APPLICATION_ID>
+SITE = ("https://g1.pythonanywhere.com" if ARG_ID else (input("Site URL [https://g1.pythonanywhere.com]: ").strip() or "https://g1.pythonanywhere.com")).rstrip("/")
 if not SITE.startswith("http"):
     SITE = "https://g1.pythonanywhere.com"
-APP_ID = "".join(ch for ch in input("Application ID: ") if ch.isdigit())
+APP_ID = "".join(ch for ch in (ARG_ID or input("Application ID: ")) if ch.isdigit())
 if not APP_ID:
     sys.exit("Application ID is empty. Paste the number (digits only) and try again.")
 TOKEN = "".join(getpass.getpass("Bot Token (hidden while typing): ").split())
