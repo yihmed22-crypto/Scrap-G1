@@ -224,6 +224,13 @@ async function gang() {
 /* -------------------------------------------------------------------- shop */
 async function shop({ url }) {
   const st = shared.settings;
+  if (S(st, 'shop_soon') === '1') {
+    const msg = S(st, 'shop_soon_text') || t('shop.soon');
+    return { title: t('shop.title'), desc: msg,
+      node: h('div', null, pageHead(t('shop.title'), ''),
+        h('section', { class: 'container section' }, h('div', { class: 'empty', style: 'text-align:center;padding:64px 16px' },
+          h('h2', null, msg)))) };
+  }
   const state = {
     category: url.searchParams.get('category') || '', q: url.searchParams.get('q') || '',
     sort: url.searchParams.get('sort') || 'new', rarity: url.searchParams.get('rarity') || '',

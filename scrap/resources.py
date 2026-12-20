@@ -351,6 +351,8 @@ SETTINGS = {
     # shop orders
     "orders_enabled": (PLAIN, F("bool", default=1)),
     "shop_confirm_text": (LANG, F("long", max=400)),
+    "shop_soon": (PLAIN, F("bool", default=0)),
+    "shop_soon_text": (LANG, F("long", max=400)),
 }
 DESIGN_KEYS = {"bg_color", "text_color", "accent_color", "accent2_color", "font_ar", "font_en",
                "content_width", "home_sections", "nav_items", "smoke_intensity", "glow_intensity",
