@@ -10,12 +10,14 @@ addStrings({
     'order.submit': 'إرسال الطلب', 'order.sending': 'جارٍ الإرسال…', 'order.success': 'وصل طلبك! سنفتح لك تذكرة على ديسكورد ونتواصل معك.', 'product.order': 'اطلب الآن',
     'err.orders_disabled': 'الطلبات متوقفة حاليًا.', 'page.back': 'الرئيسية',
     'sell.title': 'نشتري منكم', 'sell.intro': 'هذي المواد اللي نشتريها منكم. الأسعار مكتوبة تحت كل عنصر.', 'sell.empty': 'ما في قائمة شراء حاليًا.',
-    'sell.price': 'نشتريه بـ', 'sell.cta': 'تواصل معنا على ديسكورد للبيع' },
+    'sell.price': 'نشتريه بـ', 'sell.cta': 'تواصل معنا على ديسكورد للبيع',
+    'shop.sellTitle': 'بدك تبيعنا؟', 'shop.sellText': 'نشتري منكم هالمواد. دخّل ديسكورد وكلّمنا وبنتفق على السعر.', 'shop.sellAll': 'شوف القائمة كاملة' },
   en: { 'order.title': 'Order this item', 'order.buyer': 'Your in-game name', 'order.discord': 'Discord handle', 'order.qty': 'Quantity', 'order.note': 'Note (optional)',
     'order.submit': 'Send order', 'order.sending': 'Sending…', 'order.success': "Order received! We'll open a Discord ticket and contact you.", 'product.order': 'Order now',
     'err.orders_disabled': 'Orders are currently paused.', 'page.back': 'Home',
     'sell.title': 'We Buy', 'sell.intro': 'These are the items we buy from you. The price is under each item.', 'sell.empty': 'No buy list right now.',
-    'sell.price': 'We pay', 'sell.cta': 'Contact us on Discord to sell' },
+    'sell.price': 'We pay', 'sell.cta': 'Contact us on Discord to sell',
+    'shop.sellTitle': 'Want to sell to us?', 'shop.sellText': 'We buy these items. Join our Discord and we will agree on the price.', 'shop.sellAll': 'See the full list' },
 });
 export const SECTION_DEFAULT = ['hero', 'about', 'crew', 'news', 'shop', 'cta'];
 export const NAV_DEFAULT = ['home', 'news', 'gang', 'shop', 'sell', 'join'];
@@ -292,10 +294,28 @@ async function shop({ url }) {
     sel(t('shop.sort'), 'sort', ['new', 'price_asc', 'price_desc', 'rarity', 'name'].map((s) => [s, t('shop.sort.' + s)])));
 
   await refresh();
+  const sellBox = await sellPromo();
   return { title: t('shop.title'), desc: S(st, 'shop_intro'),
     node: h('div', null, pageHead(t('shop.title'), S(st, 'shop_intro')),
       h('section', { class: 'container section-tight' }, toolbar, chips,
-        h('div', { class: 'shop-meta' }, count, h('p', { class: 'fineprint' }, t('shop.notice'))), grid)) };
+        h('div', { class: 'shop-meta' }, count, h('p', { class: 'fineprint' }, t('shop.notice'))), grid),
+      sellBox) };
+}
+
+/* "sell to us" box at the bottom of the shop: the buy list + a Discord button */
+async function sellPromo() {
+  const st = shared.settings;
+  const dc = safeUrl(S(st, 'url_discord'));
+  let items = [];
+  try { items = (await api.get('/api/buylist')).items || []; } catch (e) { items = []; }
+  if (!items.length) return null;
+  return h('section', { class: 'container section-tight' }, h('div', { class: 'panel sell-promo' },
+    h('h2', { class: 'box-title' }, t('shop.sellTitle')),
+    h('p', { class: 'muted' }, t('shop.sellText')),
+    h('ul', { class: 'sell-chips' }, items.slice(0, 12).map((b) => h('li', null, h('span', null, L(b, 'name')), h('strong', null, `${fmtNum(b.price)} ${cur()}`.trim())))),
+    h('div', { class: 'cta-row' },
+      dc ? h('a', { class: 'btn btn-primary', href: dc, target: '_blank', rel: 'noopener noreferrer' }, icon('discord'), h('span', null, t('sell.cta'))) : null,
+      link('/sell', { class: 'btn btn-ghost' }, h('span', null, t('shop.sellAll'))))));
 }
 
 /* -------------------------------------------------------------------- sell (we buy) */
