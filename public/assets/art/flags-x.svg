@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 110" width="150" height="110" role="img" aria-label="Palestine and Saudi Arabia">
+  <defs>
+    <linearGradient id="pole" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8a6b1f"/><stop offset=".45" stop-color="#f5d77a"/><stop offset="1" stop-color="#8a6b1f"/>
+    </linearGradient>
+    <radialGradient id="knob" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#e8bf4a"/><stop offset="1" stop-color="#7a5a12"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="cpP"><rect x="0" y="0" width="50" height="32"/></clipPath>
+    <clipPath id="cpS"><rect x="0" y="0" width="50" height="32"/></clipPath>
+  </defs>
+
+  <!-- poles: both lean so they cross in an X -->
+  <g stroke-linecap="round">
+    <line x1="22" y1="8" x2="98" y2="104" stroke="#000" stroke-opacity=".45" stroke-width="5"/>
+    <line x1="98" y1="8" x2="22" y2="104" stroke="#000" stroke-opacity=".45" stroke-width="5"/>
+    <line x1="22" y1="8" x2="98" y2="104" stroke="url(#pole)" stroke-width="3.2"/>
+    <line x1="98" y1="8" x2="22" y2="104" stroke="url(#pole)" stroke-width="3.2"/>
+  </g>
+  <circle cx="22" cy="7" r="3.2" fill="url(#knob)"/>
+  <circle cx="98" cy="7" r="3.2" fill="url(#knob)"/>
+
+  <!-- Palestine (hoist on the left, reads correctly) -->
+  <g transform="translate(23,10) scale(.88)">
+    <g>
+      <animateTransform attributeName="transform" type="skewY" values="0;-5;0;4;0" dur="3.2s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" keyTimes="0;.25;.5;.75;1"/>
+      <g clip-path="url(#cpP)">
+        <rect width="50" height="11" fill="#0b0b0b"/>
+        <rect y="10.6" width="50" height="10.8" fill="#fff"/>
+        <rect y="21.3" width="50" height="10.7" fill="#007A3D"/>
+        <path d="M0 0 L22 16 L0 32 Z" fill="#CE1126"/>
+        <rect x="-30" width="30" height="32" fill="url(#sheen)">
+          <animate attributeName="x" values="-30;60" dur="3.2s" repeatCount="indefinite"/>
+        </rect>
+      </g>
+      <rect width="50" height="32" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".9"/>
+    </g>
+  </g>
+
+  <!-- Saudi Arabia (hoist on the left, shahada reads correctly) -->
+  <g transform="translate(99,10) scale(.88)">
+    <g>
+      <animateTransform attributeName="transform" type="skewY" values="0;4;0;-5;0" dur="3.2s" begin="-1.1s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" keyTimes="0;.25;.5;.75;1"/>
+      <g clip-path="url(#cpS)">
+        <rect width="50" height="32" fill="#006C35"/>
+        <text x="25" y="14.5" text-anchor="middle" font-family="'Noto Naskh Arabic','Amiri','Traditional Arabic','Geeza Pro',serif" font-size="6.4" font-weight="700" fill="#fff" direction="rtl" textLength="42" lengthAdjust="spacingAndGlyphs">لا إله إلا الله محمد رسول الله</text>
+        <!-- sword -->
+        <g fill="#fff">
+          <path d="M9 23.4 H41 Q43 23.4 44.6 22.4 L44 24 L41 24.6 H9 Z"/>
+          <rect x="6.2" y="21.7" width="1.6" height="4.2" rx=".5"/>
+          <rect x="8" y="22.9" width="2.4" height="1.7"/>
+          <circle cx="5.3" cy="23.8" r="1.1"/>
+        </g>
+        <rect x="-30" width="30" height="32" fill="url(#sheen)">
+          <animate attributeName="x" values="-30;60" dur="3.2s" begin="-1.1s" repeatCount="indefinite"/>
+        </rect>
+      </g>
+      <rect width="50" height="32" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".9"/>
+    </g>
+  </g>
+
+  <!-- knot where the poles cross -->
+  <circle cx="60" cy="56" r="5.4" fill="#1a1a1a" stroke="url(#pole)" stroke-width="1.6"/>
+  <circle cx="60" cy="56" r="2.1" fill="url(#knob)"/>
+</svg>

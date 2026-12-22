@@ -42,6 +42,9 @@ h1,h2,h3,p{margin:0}
 .brand{display:inline-flex;align-items:center;gap:.7rem;flex:none}
 .brand-mark img{width:40px;height:40px;filter:drop-shadow(0 0 10px rgba(225,10,34,.55));transition:transform .5s var(--ease)}
 .brand:hover .brand-mark img{transform:rotate(-8deg) scale(1.08)}
+.flags-x{width:62px;height:45px;flex:none;filter:drop-shadow(0 0 8px rgba(225,10,34,.45));transition:transform .5s var(--ease)}
+.brand:hover .flags-x{transform:scale(1.1) rotate(-3deg)}
+.flags-x-lg{width:104px;height:76px;margin:.2rem auto}
 .brand-word{font-family:var(--font-en);font-weight:700;font-size:1.65rem;letter-spacing:.22em;line-height:1}
 html[lang=ar] .brand-word{font-family:var(--font-en)}
 .nav{display:flex;align-items:center;gap:.25rem;margin-inline-start:auto}
@@ -265,7 +268,7 @@ textarea.input{resize:vertical;min-height:120px}
 }
 @media (max-width:560px){
   .section{padding-block:3rem} .hero{padding-block:2.5rem 4.5rem}
-  .brand-word{font-size:1.35rem} .brand-mark img{width:34px;height:34px}
+  .brand-word{font-size:1.35rem} .flags-x:not(.flags-x-lg){width:48px;height:35px} .brand-mark img{width:34px;height:34px}
   .cta-row .btn{flex:1 1 100%} .cta-banner{padding:1.6rem} .toolbar{grid-template-columns:1fr}
   .hero-stats{gap:1.2rem 2rem} .hero-stat dd{font-size:1.9rem} .facts{grid-template-columns:1fr}
   .scroll-hint{display:none} .lang-btn{min-width:40px;padding:.3rem .55rem}
