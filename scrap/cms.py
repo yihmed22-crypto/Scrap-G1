@@ -323,7 +323,7 @@ def currency(lang="ar"):
     """Currency label shown next to prices (editable in the admin settings)."""
     lang = lang if lang in DEFAULT_CURRENCY else "ar"
     v = (resources.get_settings().get("currency") or {}).get(lang, "").strip()
-    return v or DEFAULT_CURRENCY[lang]
+    return "" if v == "-" else (v or DEFAULT_CURRENCY[lang])   # "-" = show no currency name
 
 
 def render_message(order):

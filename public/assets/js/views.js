@@ -29,7 +29,7 @@ export function parseOrder(str, defaults) {
   for (const k of defaults) if (!seen.has(k)) out.push({ key: k, on: true });
   return out;
 }
-const cur = () => S(shared.settings, 'currency') || t('common.currency');
+const cur = () => { const v = S(shared.settings, 'currency'); return v === '-' ? '' : (v || t('common.currency')); };
 const lab = (st, key, fallback) => S(st, key) || fallback;
 
 const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary'];

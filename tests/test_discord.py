@@ -121,6 +121,9 @@ class TestDiscordShop(Base):
         d = js["data"]["embeds"][0]["description"]
         self.assertRegex(d, r"\d SC\n|\d SC$"); self.assertNotIn("عملة", d)
         self.assertEqual(Client().req("GET", "/api/boot")[3]["settings"]["currency"]["ar"], "SC")
+        a.admin("PUT", "/api/admin/settings", {"currency": {"ar": "-", "en": "-"}}); a.admin("POST", "/api/admin/publish")
+        s, _, _, js = self.call({"type": 2, "data": {"name": "shop"}})
+        self.assertNotIn("عملة", js["data"]["embeds"][0]["description"]); self.assertNotIn(" -", js["data"]["embeds"][0]["description"])
         a.admin("PUT", "/api/admin/settings", {"currency": {"ar": "", "en": ""}}); a.admin("POST", "/api/admin/publish")
         s, _, _, js = self.call({"type": 2, "data": {"name": "shop"}})
         self.assertIn("عملة SCRAP", js["data"]["embeds"][0]["description"])             # empty -> default

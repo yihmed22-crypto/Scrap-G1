@@ -73,7 +73,7 @@ const A = {
   's.nav_home': ['قائمة: الرئيسية', 'Menu: Home'], 's.nav_news': ['قائمة: الأخبار', 'Menu: News'], 's.nav_gang': ['قائمة: العصابة', 'Menu: Gang'], 's.nav_shop': ['قائمة: المتجر', 'Menu: Shop'], 's.nav_join': ['قائمة: انضم', 'Menu: Join'],
   's.btn_hero_join': ['زر الانضمام الرئيسي', 'Main join button'], 's.btn_hero_shop': ['زر المتجر الرئيسي', 'Main shop button'], 's.btn_discord': ['زر ديسكورد', 'Discord button'], 's.btn_order': ['زر طلب المنتج', 'Order button'],
   's.nav_sell': ['قائمة: نشتري منكم', 'Menu: We buy'], 's.sell_intro': ['مقدمة صفحة نشتري منكم', 'We-buy page intro'],
-  's.currency': ['اسم العملة (يظهر جنب السعر)', 'Currency name (shown next to prices)'],
+  's.currency': ['اسم العملة (يظهر جنب السعر). اكتب - لإخفائها', 'Currency name (next to prices). Type - to hide it'],
   's.shop_soon': ['وضع "سيتم افتتاح المتجر قريباً" (يخفي المنتجات)', 'Shop "opening soon" mode (hides products)'], 's.shop_soon_text': ['نص "افتتاح قريباً"', '"Opening soon" text'],
   's.shop_confirm_text': ['رسالة تأكيد الطلب للزائر', 'Order confirmation message'], 's.orders_enabled': ['تفعيل طلبات الشراء من الموقع', 'Enable orders on the site'],
   's.site_name': ['اسم الموقع', 'Site name'], 's.bg_color': ['لون الخلفية', 'Background colour'], 's.text_color': ['لون النص', 'Text colour'], 's.accent2_color': ['الأحمر الفاتح (التمرير)', 'Light accent (hover)'],
