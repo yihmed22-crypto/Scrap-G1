@@ -128,6 +128,7 @@ async function home() {
   const hero = h('section', { class: 'hero' },
     heroImg ? h('div', { class: 'hero-bg', style: { backgroundImage: `url("${heroImg}")` } }) : null,
     h('div', { class: 'container hero-inner' },
+      h('img', { class: 'hero-flags', src: '/assets/art/flags-x.svg', alt: '', width: 300, height: 220 }),
       h('p', { class: 'kicker hero-in', style: { '--d': '60ms' } }, S(st, 'hero_kicker')),
       h('h1', { class: 'hero-title glitch hero-in', 'data-text': title, style: { '--d': '160ms' } }, title),
       h('p', { class: 'lead hero-in', style: { '--d': '280ms' } }, S(st, 'hero_subtitle')),
