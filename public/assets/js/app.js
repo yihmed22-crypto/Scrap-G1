@@ -62,7 +62,7 @@ function applyDesign(st) {
   renderAnnounce(st);
 }
 
-const NAV_PATH = { home: '/', news: '/news', gang: '/gang', shop: '/shop', join: '/join' };
+const NAV_PATH = { home: '/', news: '/news', gang: '/gang', shop: '/shop', sell: '/sell', join: '/join' };
 function buildNav(st) {
   const nav = $('#nav');
   const links = parseOrder(S(st, 'nav_items'), NAV_DEFAULT).filter((x) => x.on && x.key !== 'join').map(({ key }) =>

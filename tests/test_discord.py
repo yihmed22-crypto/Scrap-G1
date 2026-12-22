@@ -56,7 +56,7 @@ class TestDiscordShop(Base):
         self.assertEqual(s, 200); self.assertEqual(js["type"], 4)
         menu = js["data"]["components"][0]["components"][0]
         self.assertEqual(menu["custom_id"], "pick"); self.assertTrue(1 <= len(menu["options"]) <= 25)
-        self.assertIn("SCRAP", js["data"]["embeds"][0]["description"])
+        self.assertIn("$", js["data"]["embeds"][0]["description"])
         slug = menu["options"][0]["value"]
         s, _, _, js = self.call({"type": 2, "locale": "en-US", "data": {"name": "shop", "options": [{"name": "category", "value": "nope"}]}})
         self.assertIn("لا توجد", js["data"]["content"])  # Arabic regardless of Discord locale
@@ -84,6 +84,34 @@ class TestDiscordShop(Base):
         a.admin("PUT", "/api/admin/settings", {"shop_soon": "1"}); a.admin("POST", "/api/admin/publish")
         s, _, _, js = self.call({"type": 2, "locale": "ar", "data": {"name": "shop"}})
         self.assertIn("قريباً", js["data"]["content"])
+
+    def test_05_buylist(self):
+        a = self.admin_c
+        a.admin("PUT", "/api/admin/discord", {"discord_public_key": self.pk})
+        a.admin("PUT", "/api/admin/settings", {"shop_soon": "0"}); a.admin("POST", "/api/admin/publish")
+        pub = lambda: Client().req("GET", "/api/buylist")[3]["items"]
+        self.assertEqual(pub(), [])
+        s, _, _, r = a.admin("POST", "/api/admin/buylist", {"name_ar": "نحاس", "name_en": "Copper", "price": 250, "note_ar": "نظيف"})
+        self.assertEqual(s, 201, r)
+        s, _, _, r2 = a.admin("POST", "/api/admin/buylist", {"name_ar": "مخفي", "name_en": "Hidden", "price": 5, "active": 0})
+        self.assertEqual(s, 201)
+        self.assertEqual([x["name_en"] for x in pub()], ["Copper"])               # inactive hidden
+        self.assertEqual(a.admin("POST", "/api/admin/buylist", {"name_ar": "x", "name_en": "x", "price": -1})[0], 400)
+        self.assertEqual(Client().req("GET", "/api/admin/buylist")[0], 401)       # admin-only
+        st, hd, body, _ = Client().req("GET", "/sell"); self.assertEqual(st, 200)
+        # discord: shop message has the buy button, which lists active items only
+        s, _, _, js = self.call({"type": 2, "data": {"name": "shop"}})
+        btn = js["data"]["components"][1]["components"][0]; self.assertEqual(btn["custom_id"], "buylist")
+        s, _, _, js = self.call({"type": 3, "data": {"custom_id": "buylist"}})
+        d = js["data"]["embeds"][0]["description"]
+        self.assertIn("نحاس", d); self.assertIn("$250", d); self.assertNotIn("مخفي", d)
+        # undo-able + backup carries it
+        s, _, raw, _ = a.admin("GET", "/api/admin/backup"); self.assertEqual(s, 200)
+        import io, zipfile
+        data = json.loads(zipfile.ZipFile(io.BytesIO(raw)).read("data.json"))
+        self.assertEqual(len(data["tables"]["buylist"]), 2)
+        self.assertEqual(a.admin("DELETE", f"/api/admin/buylist/{r['id']}")[0], 200)
+        self.assertEqual(pub(), [])
 
 
 if __name__ == "__main__":

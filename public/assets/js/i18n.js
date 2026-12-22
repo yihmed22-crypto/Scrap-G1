@@ -7,12 +7,12 @@ const KEY = 'scrap_lang';
 
 const STR = {
   ar: {
-    'nav.home': 'الرئيسية', 'nav.news': 'الأخبار', 'nav.gang': 'العصابة', 'nav.shop': 'المتجر', 'nav.join': 'انضم إلينا',
+    'nav.home': 'الرئيسية', 'nav.news': 'الأخبار', 'nav.gang': 'العصابة', 'nav.shop': 'المتجر', 'nav.sell': 'نشتري منكم', 'nav.join': 'انضم إلينا',
     'nav.menu': 'القائمة', 'nav.close': 'إغلاق', 'nav.main': 'التنقل الرئيسي',
     'lang.label': 'اللغة', 'lang.ar': 'العربية', 'lang.en': 'English',
     'common.skip': 'تخطَّ إلى المحتوى', 'common.loading': 'جارٍ التحميل…', 'common.retry': 'إعادة المحاولة',
-    'common.readMore': 'اقرأ المزيد', 'common.viewAll': 'عرض الكل', 'common.back': 'رجوع', 'common.sc': 'SC',
-    'common.currency': 'عملة SCRAP', 'common.newTab': '(يفتح في نافذة جديدة)',
+    'common.readMore': 'اقرأ المزيد', 'common.viewAll': 'عرض الكل', 'common.back': 'رجوع', 'common.sc': '$',
+    'common.currency': '$', 'common.newTab': '(يفتح في نافذة جديدة)',
     'err.load': 'تعذّر تحميل المحتوى. تحقّق من الاتصال وحاول مجددًا.',
     'home.cta.join': 'انضم إلى المجتمع', 'home.cta.shop': 'تصفّح المتجر', 'home.scroll': 'مرّر للأسفل',
     'home.crew.title': 'وجوه العصابة', 'home.news.title': 'آخر الأخبار', 'home.shop.title': 'ترسانة مميزة',
@@ -54,12 +54,12 @@ const STR = {
     'err.bad_origin': 'طلب غير مسموح.', 'err.conflict': 'تعارض في البيانات.',
   },
   en: {
-    'nav.home': 'Home', 'nav.news': 'News', 'nav.gang': 'The Gang', 'nav.shop': 'Shop', 'nav.join': 'Join Us',
+    'nav.home': 'Home', 'nav.news': 'News', 'nav.gang': 'The Gang', 'nav.shop': 'Shop', 'nav.sell': 'We Buy', 'nav.join': 'Join Us',
     'nav.menu': 'Menu', 'nav.close': 'Close', 'nav.main': 'Main navigation',
     'lang.label': 'Language', 'lang.ar': 'العربية', 'lang.en': 'English',
     'common.skip': 'Skip to content', 'common.loading': 'Loading…', 'common.retry': 'Try again',
-    'common.readMore': 'Read more', 'common.viewAll': 'View all', 'common.back': 'Back', 'common.sc': 'SC',
-    'common.currency': 'SCRAP Coins', 'common.newTab': '(opens in a new tab)',
+    'common.readMore': 'Read more', 'common.viewAll': 'View all', 'common.back': 'Back', 'common.sc': '$',
+    'common.currency': '$', 'common.newTab': '(opens in a new tab)',
     'err.load': "Couldn't load the content. Check your connection and try again.",
     'home.cta.join': 'Join the community', 'home.cta.shop': 'Browse the shop', 'home.scroll': 'Scroll',
     'home.crew.title': 'The Crew', 'home.news.title': 'Latest News', 'home.shop.title': 'Featured Arsenal',

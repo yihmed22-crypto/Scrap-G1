@@ -60,7 +60,7 @@ def bundled_art():
 def usages(url: str):
     """Where an image URL is referenced (used to protect against deleting live images)."""
     found = []
-    for table, cols in (("news", ("image",)), ("members", ("image",)), ("products", ("image",)), ("pages", ("image",))):
+    for table, cols in (("news", ("image",)), ("members", ("image",)), ("products", ("image",)), ("pages", ("image",)), ("buylist", ("image",))):
         for col in cols:
             n = db.scalar(f"SELECT COUNT(*) FROM {table} WHERE {col}=?", (url,))
             if n:

@@ -8,13 +8,17 @@ export const shared = { settings: {}, categories: [], menuPages: [] };
 addStrings({
   ar: { 'order.title': 'اطلب هذا العنصر', 'order.buyer': 'اسمك في اللعبة', 'order.discord': 'حساب ديسكورد', 'order.qty': 'الكمية', 'order.note': 'ملاحظة (اختياري)',
     'order.submit': 'إرسال الطلب', 'order.sending': 'جارٍ الإرسال…', 'order.success': 'وصل طلبك! سنفتح لك تذكرة على ديسكورد ونتواصل معك.', 'product.order': 'اطلب الآن',
-    'err.orders_disabled': 'الطلبات متوقفة حاليًا.', 'page.back': 'الرئيسية' },
+    'err.orders_disabled': 'الطلبات متوقفة حاليًا.', 'page.back': 'الرئيسية',
+    'sell.title': 'نشتري منكم', 'sell.intro': 'هذي المواد اللي نشتريها منكم. الأسعار مكتوبة تحت كل عنصر.', 'sell.empty': 'ما في قائمة شراء حاليًا.',
+    'sell.price': 'نشتريه بـ', 'sell.cta': 'تواصل معنا على ديسكورد للبيع' },
   en: { 'order.title': 'Order this item', 'order.buyer': 'Your in-game name', 'order.discord': 'Discord handle', 'order.qty': 'Quantity', 'order.note': 'Note (optional)',
     'order.submit': 'Send order', 'order.sending': 'Sending…', 'order.success': "Order received! We'll open a Discord ticket and contact you.", 'product.order': 'Order now',
-    'err.orders_disabled': 'Orders are currently paused.', 'page.back': 'Home' },
+    'err.orders_disabled': 'Orders are currently paused.', 'page.back': 'Home',
+    'sell.title': 'We Buy', 'sell.intro': 'These are the items we buy from you. The price is under each item.', 'sell.empty': 'No buy list right now.',
+    'sell.price': 'We pay', 'sell.cta': 'Contact us on Discord to sell' },
 });
 export const SECTION_DEFAULT = ['hero', 'about', 'crew', 'news', 'shop', 'cta'];
-export const NAV_DEFAULT = ['home', 'news', 'gang', 'shop', 'join'];
+export const NAV_DEFAULT = ['home', 'news', 'gang', 'shop', 'sell', 'join'];
 /* "a:1,b:0" -> [{key,on}] with every default key present exactly once */
 export function parseOrder(str, defaults) {
   const out = [], seen = new Set();
@@ -71,7 +75,7 @@ function productCard(p) {
     h('div', { class: 'card-body' },
       h('p', { class: 'eyebrow' }, catName(p)),
       h('h3', { class: 'card-title' }, link(href, null, name)),
-      h('div', { class: 'price' }, icon('coin'), h('strong', null, fmtNum(p.price)), h('small', null, t('common.sc')))));
+      h('div', { class: 'price' }, icon('coin'), h('small', null, t('common.sc')), h('strong', null, fmtNum(p.price)))));
 }
 
 function memberCard(m) {
@@ -293,6 +297,26 @@ async function shop({ url }) {
         h('div', { class: 'shop-meta' }, count, h('p', { class: 'fineprint' }, t('shop.notice'))), grid)) };
 }
 
+/* -------------------------------------------------------------------- sell (we buy) */
+async function sell() {
+  const st = shared.settings;
+  const grid = h('div', { class: 'grid grid-products' });
+  try {
+    const r = await api.get('/api/buylist');
+    grid.replaceChildren(...(r.items.length ? r.items.map((b) => h('article', { class: 'card product-card reveal' },
+      h('div', { class: 'product-media' }, picture(b.image, L(b, 'name'), 800, 600)),
+      h('div', { class: 'card-body' },
+        h('h3', { class: 'card-title' }, L(b, 'name')),
+        L(b, 'note') ? h('p', { class: 'fineprint' }, L(b, 'note')) : null,
+        h('div', { class: 'price' }, icon('coin'), h('small', null, t('common.currency')), h('strong', null, fmtNum(b.price)))))) : [h('p', { class: 'empty' }, t('sell.empty'))]));
+  } catch (e) { grid.replaceChildren(retryBox(() => route())); }
+  const dc = safeUrl(S(st, 'url_discord'));
+  return { title: t('sell.title'), desc: S(st, 'sell_intro') || t('sell.intro'),
+    node: h('div', null, pageHead(S(st, 'nav_sell') || t('sell.title'), S(st, 'sell_intro') || t('sell.intro')),
+      h('section', { class: 'container section-tight' }, grid,
+        dc ? h('div', { class: 'cta-row' }, h('a', { class: 'btn btn-primary btn-lg', href: dc, target: '_blank', rel: 'noopener noreferrer' }, h('span', null, t('sell.cta')))) : null)) };
+}
+
 function orderBlock(p) {
   const st = shared.settings;
   if (S(st, 'orders_enabled') === '0') return h('div', { class: 'cta-row' }, link('/join', { class: 'btn btn-primary btn-lg' }, h('span', null, t('product.get')), icon('arrow', 'arrow')));
@@ -336,7 +360,7 @@ async function product({ params }) {
       h('p', { class: 'eyebrow' }, link('/shop?category=' + encodeURIComponent(p.category_slug), null, catName(p))),
       h('h1', { class: 'page-title' }, name),
       h('p', { class: 'virtual' }, t('product.virtual')),
-      h('div', { class: 'price price-lg' }, icon('coin'), h('strong', null, fmtNum(p.price)), h('small', null, t('common.currency'))),
+      h('div', { class: 'price price-lg' }, icon('coin'), h('small', null, t('common.currency')), h('strong', null, fmtNum(p.price))),
       h('p', { class: 'lead' }, L(p, 'desc')),
       statBars(p),
       orderBlock(p),
@@ -423,7 +447,7 @@ export function notFound() {
 /* ------------------------------------------------------------------ router */
 const ROUTES = [
   [/^\/$/, home, '/'], [/^\/news$/, newsList, '/news'], [/^\/news\/(\d+)$/, newsItem, '/news'],
-  [/^\/gang$/, gang, '/gang'], [/^\/shop$/, shop, '/shop'], [/^\/shop\/([a-z0-9-]+)$/, product, '/shop'],
+  [/^\/gang$/, gang, '/gang'], [/^\/shop$/, shop, '/shop'], [/^\/sell$/, sell, '/sell'], [/^\/shop\/([a-z0-9-]+)$/, product, '/shop'],
   [/^\/join$/, join, '/join'], [/^\/p\/([a-z0-9-]+)$/, customPage, '/p'],
 ];
 

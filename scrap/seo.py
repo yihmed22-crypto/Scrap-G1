@@ -12,6 +12,7 @@ STATIC_PAGES = {
     "/news": {"ar": "الأخبار والإعلانات", "en": "News & Announcements"},
     "/gang": {"ar": "أعضاء العصابة", "en": "The Crew"},
     "/shop": {"ar": "المتجر", "en": "Armory Shop"},
+    "/sell": {"ar": "نشتري منكم", "en": "We Buy"},
     "/join": {"ar": "انضم إلينا", "en": "Join Us"},
 }
 NOT_FOUND = {"ar": "الصفحة غير موجودة", "en": "Page not found"}

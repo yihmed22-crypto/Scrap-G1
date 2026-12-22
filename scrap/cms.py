@@ -254,8 +254,8 @@ PRIVATE_KEYS = {
 }
 WEBHOOK_RE = re.compile(r"^https://(discord|discordapp)\.com/api/webhooks/\d+/[A-Za-z0-9_\-]+$")
 DEFAULT_TEMPLATE = {
-    "ar": "🛒 **طلب جديد #{order_id}**\nالمنتج: {product} × {qty}\nالإجمالي: {total} عملة SCRAP\nالمشتري: {buyer}\nديسكورد: {discord}\n{note}",
-    "en": "🛒 **New order #{order_id}**\nItem: {product} × {qty}\nTotal: {total} SCRAP Coins\nBuyer: {buyer}\nDiscord: {discord}\n{note}",
+    "ar": "🛒 **طلب جديد #{order_id}**\nالمنتج: {product} × {qty}\nالإجمالي: ${total}\nالمشتري: {buyer}\nديسكورد: {discord}\n{note}",
+    "en": "🛒 **New order #{order_id}**\nItem: {product} × {qty}\nTotal: ${total}\nBuyer: {buyer}\nDiscord: {discord}\n{note}",
 }
 
 
@@ -372,7 +372,7 @@ def notify_application(app):
 
 
 # ------------------------------------------------------------ backup/restore
-BACKUP_TABLES = ["roles", "settings", "categories", "products", "news", "members", "pages", "applications",
+BACKUP_TABLES = ["roles", "settings", "categories", "products", "buylist", "news", "members", "pages", "applications",
                  "orders", "media", "visits_daily", "page_hits", "private_settings"]
 MAX_RESTORE = 60 * 1024 * 1024
 SAFE_FILE = re.compile(r"^[A-Za-z0-9_.-]{1,120}$")
@@ -420,7 +420,7 @@ def restore_backup(raw, session):
     for old in sorted(bdir.glob("pre-restore-*.zip"))[:-5]:
         old.unlink(missing_ok=True)
     order = ["private_settings", "page_hits", "visits_daily", "media", "orders", "applications", "pages", "members",
-             "news", "products", "categories", "settings", "roles"]
+             "news", "products", "buylist", "categories", "settings", "roles"]
     c = db.conn()
     try:
         with db.tx():

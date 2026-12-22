@@ -247,7 +247,7 @@ APPLICATIONS = Resource(
     "created_at DESC", ("gamertag", "discord"), (),
 )
 
-RESERVED_SLUGS = {"news", "gang", "shop", "join", "admin", "api", "assets", "uploads", "p", "robots", "sitemap"}
+RESERVED_SLUGS = {"news", "gang", "shop", "sell", "join", "admin", "api", "assets", "uploads", "p", "robots", "sitemap"}
 VIDEO_RE = re.compile(r"^https://(www\.)?(youtube\.com/watch\?v=|youtu\.be/|youtube\.com/embed/|vimeo\.com/|player\.vimeo\.com/video/)[A-Za-z0-9_\-/?=&.]+$|^(/uploads|/assets)/[A-Za-z0-9_./-]+\.(mp4|webm)$|^https://[^\s<>\"']+\.(mp4|webm)$", re.I)
 
 
@@ -290,7 +290,19 @@ ORDERS = Resource(
     "created_at DESC", ("buyer", "discord", "product_name_en", "product_name_ar"), (),
 )
 
-ALL = (NEWS, MEMBERS, CATEGORIES, PRODUCTS, APPLICATIONS, PAGES, ORDERS)
+BUYLIST = Resource(
+    "buylist", "buylist",
+    {
+        "name_ar": F("text", True, 100), "name_en": F("text", True, 100),
+        "note_ar": F("long", max=500), "note_en": F("long", max=500),
+        "price": F("int", True, lo=0, hi=100_000_000),
+        "image": F("image", max=300),
+        "active": F("bool", default=1), "sort_order": F("int", lo=0, hi=9999),
+    },
+    "sort_order ASC, id ASC", ("name_ar", "name_en"), ("created_at",),
+)
+
+ALL = (NEWS, MEMBERS, CATEGORIES, PRODUCTS, APPLICATIONS, PAGES, ORDERS, BUYLIST)
 BY_NAME = {r.name: r for r in ALL}
 # Applications are created only through the public form; admins can only change status / delete.
 READ_ONLY_CREATE = {"applications", "orders"}
@@ -341,7 +353,8 @@ SETTINGS = {
     "nav_items": (PLAIN, F("text", max=120)),
     # editable labels / buttons
     "nav_home": (LANG, F("text", max=30)), "nav_news": (LANG, F("text", max=30)),
-    "nav_gang": (LANG, F("text", max=30)), "nav_shop": (LANG, F("text", max=30)),
+    "nav_gang": (LANG, F("text", max=30)), "nav_shop": (LANG, F("text", max=30)), "nav_sell": (LANG, F("text", max=30)),
+    "sell_intro": (LANG, F("long", max=400)),
     "nav_join": (LANG, F("text", max=30)),
     "btn_hero_join": (LANG, F("text", max=40)), "btn_hero_shop": (LANG, F("text", max=40)),
     "btn_discord": (LANG, F("text", max=40)), "btn_order": (LANG, F("text", max=40)),

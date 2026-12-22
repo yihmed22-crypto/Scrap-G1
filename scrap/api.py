@@ -322,6 +322,12 @@ def page_detail(req, slug):
     return public_json(req, row)
 
 
+@route("GET", "/api/buylist")
+def buylist_public(req):
+    return {"items": db.query("SELECT id,name_ar,name_en,note_ar,note_en,price,image FROM buylist WHERE active=1 "
+                              "ORDER BY sort_order ASC, id ASC LIMIT 200")}
+
+
 @route("POST", "/api/orders")
 def order_create(req):
     data = req.json()
@@ -559,7 +565,7 @@ def media_delete(req, id):
 
 # ------------------------------------------------- admin: generic resources
 RES_PERM = {"news": "news", "members": "members", "categories": "products", "products": "products",
-            "applications": "applications", "pages": "pages", "orders": "orders"}
+            "applications": "applications", "pages": "pages", "orders": "orders", "buylist": "products"}
 
 
 def _register_resource(res):

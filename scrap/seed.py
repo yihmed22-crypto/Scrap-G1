@@ -36,8 +36,8 @@ SETTINGS = {
         "آخر مستجدات العصابة: الإعلانات الرسمية وأخبار المواسم والفعاليات.",
         "The latest from the gang: official announcements, season news and events."),
     "shop_intro": (
-        "ترسانة SCRAP من الأسلحة والعتاد الخيالي داخل اللعبة. جميع الأسعار بعملة SCRAP الافتراضية.",
-        "SCRAP's arsenal of fictional in-game weapons and gear. All prices are in virtual SCRAP Coins."),
+        "ترسانة SCRAP من الأسلحة والعتاد الخيالي داخل اللعبة. جميع الأسعار بالدولار الافتراضية.",
+        "SCRAP's arsenal of fictional in-game weapons and gear. All prices are in virtual dollars."),
     "join_title": ("جاهز لارتداء القناع؟", "Ready to wear the mask?"),
     "join_text": (
         "باب التجنيد مفتوح للمقاتلين الجادين. قدّم طلبك وسنتواصل معك عبر ديسكورد.",
