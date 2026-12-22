@@ -355,6 +355,8 @@ SETTINGS = {
     "nav_home": (LANG, F("text", max=30)), "nav_news": (LANG, F("text", max=30)),
     "nav_gang": (LANG, F("text", max=30)), "nav_shop": (LANG, F("text", max=30)), "nav_sell": (LANG, F("text", max=30)),
     "sell_intro": (LANG, F("long", max=400)),
+    "sell_box_title": (LANG, F("text", max=80)),
+    "sell_box_text": (LANG, F("long", max=300)),
     "nav_join": (LANG, F("text", max=30)),
     "btn_hero_join": (LANG, F("text", max=40)), "btn_hero_shop": (LANG, F("text", max=40)),
     "btn_discord": (LANG, F("text", max=40)), "btn_order": (LANG, F("text", max=40)),

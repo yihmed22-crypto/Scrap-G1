@@ -310,9 +310,9 @@ async function sellPromo() {
   try { items = (await api.get('/api/buylist')).items || []; } catch (e) { items = []; }
   if (!items.length) return null;
   return h('section', { class: 'container section-tight' }, h('div', { class: 'panel sell-promo' },
-    h('h2', { class: 'box-title' }, t('shop.sellTitle')),
-    h('p', { class: 'muted' }, t('shop.sellText')),
-    h('ul', { class: 'sell-chips' }, items.slice(0, 12).map((b) => h('li', null, h('span', null, L(b, 'name')), h('strong', null, `${fmtNum(b.price)} ${cur()}`.trim())))),
+    h('h2', { class: 'box-title' }, S(st, 'sell_box_title') || t('shop.sellTitle')),
+    h('p', { class: 'muted' }, S(st, 'sell_box_text') || t('shop.sellText')),
+    h('ul', { class: 'sell-chips' }, items.slice(0, 12).map((b) => h('li', null, h('span', null, L(b, 'name'))))),
     h('div', { class: 'cta-row' },
       dc ? h('a', { class: 'btn btn-primary', href: dc, target: '_blank', rel: 'noopener noreferrer' }, icon('discord'), h('span', null, t('sell.cta'))) : null,
       link('/sell', { class: 'btn btn-ghost' }, h('span', null, t('shop.sellAll'))))));
