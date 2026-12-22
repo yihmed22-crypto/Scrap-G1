@@ -8,16 +8,16 @@
     </radialGradient>
     <linearGradient id="folds" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#000" stop-opacity=".05"/>
-      <stop offset=".14" stop-color="#000" stop-opacity=".3"/>
-      <stop offset=".3" stop-color="#fff" stop-opacity=".2"/>
-      <stop offset=".5" stop-color="#000" stop-opacity=".28"/>
-      <stop offset=".7" stop-color="#fff" stop-opacity=".18"/>
-      <stop offset=".88" stop-color="#000" stop-opacity=".26"/>
+      <stop offset=".14" stop-color="#000" stop-opacity=".18"/>
+      <stop offset=".3" stop-color="#fff" stop-opacity=".3"/>
+      <stop offset=".5" stop-color="#000" stop-opacity=".16"/>
+      <stop offset=".7" stop-color="#fff" stop-opacity=".28"/>
+      <stop offset=".88" stop-color="#000" stop-opacity=".16"/>
       <stop offset="1" stop-color="#000" stop-opacity=".05"/>
     </linearGradient>
     <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-      <stop offset=".5" stop-color="#fff" stop-opacity=".3"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".5"/>
       <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
     <clipPath id="cpP"><path d="M0 0 C15 -6 30 6 45 0 S57 -2 60 2 L60 42 C57 40 52 46 45 40 C30 46 15 34 0 40 Z">
@@ -43,15 +43,16 @@
   <g transform="translate(77 10) rotate(-20)">
     <g transform="translate(-60 0)">
       <g clip-path="url(#cpS)">
-        <rect x="-4" y="-8" width="68" height="56" fill="#006C35"/>
-        <text x="30" y="18" text-anchor="middle" font-family="'Noto Naskh Arabic','Amiri','Traditional Arabic','Geeza Pro',serif" font-size="8.6" font-weight="700" fill="#fff" direction="rtl" textLength="46" lengthAdjust="spacingAndGlyphs">لا إله إلا الله محمد رسول الله</text>
+        <rect x="-4" y="-8" width="68" height="56" fill="#00853F"/>
+        <rect x="-4" y="-8" width="68" height="56" fill="url(#folds)"/>
+        <text x="30" y="19" text-anchor="middle" font-family="'Noto Naskh Arabic','Amiri','Traditional Arabic','Geeza Pro',serif" font-size="10.5" font-weight="900" fill="#fff" stroke="#fff" stroke-width=".55" stroke-linejoin="round" direction="rtl" textLength="50" lengthAdjust="spacingAndGlyphs">لا إله إلا الله محمد رسول الله</text>
         <g fill="#fff">
           <path d="M8 30.3 L47 30.3 L47 32.3 L13 32.3 Q9.5 32.3 8 30.3 Z"/>
           <rect x="46.5" y="28.6" width="2" height="5.4" rx=".6"/>
           <rect x="48.5" y="30.3" width="5" height="2"/>
           <circle cx="54.4" cy="31.3" r="1.5"/>
         </g>
-        <rect x="-4" y="-8" width="68" height="56" fill="url(#folds)"/>
+        <path d="M-4 -8 H64 V10 Q30 4 -4 14 Z" fill="#fff" opacity=".16"/>
         <rect x="-30" y="-8" width="30" height="56" fill="url(#sheen)"><animate attributeName="x" values="-30;62" dur="3s" begin="-1s" repeatCount="indefinite"/></rect>
       </g>
     </g>
@@ -60,11 +61,12 @@
   <!-- Palestine: right, hoist on the left -->
   <g transform="translate(133 10) rotate(20)">
     <g clip-path="url(#cpP)">
-      <rect x="-4" y="-8" width="68" height="19" fill="#0b0b0b"/>
+      <rect x="-4" y="-8" width="68" height="19" fill="#111"/>
       <rect x="-4" y="10.6" width="68" height="10.8" fill="#fff"/>
-      <rect x="-4" y="21.3" width="68" height="27" fill="#007A3D"/>
-      <path d="M-4 -2 L24 20 L-4 42 Z" fill="#CE1126"/>
+      <rect x="-4" y="21.3" width="68" height="27" fill="#009A4A"/>
+      <path d="M-4 -2 L24 20 L-4 42 Z" fill="#E4122B"/>
       <rect x="-4" y="-8" width="68" height="56" fill="url(#folds)"/>
+      <path d="M-4 -8 H64 V10 Q30 4 -4 14 Z" fill="#fff" opacity=".16"/>
       <rect x="-30" y="-8" width="30" height="56" fill="url(#sheen)"><animate attributeName="x" values="-30;62" dur="3s" repeatCount="indefinite"/></rect>
     </g>
   </g>
