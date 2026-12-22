@@ -120,6 +120,10 @@ def _lang(it):
     return "ar"  # the in-Discord shop is Arabic-only
 
 
+def _coin(lang):
+    return cms.currency(lang)
+
+
 def _name(p, lang):
     return (p["name_" + lang] or p["name_ar"] or p["name_en"])[:100]
 
@@ -156,11 +160,11 @@ def _shop(it, lang, category):
     rows = db.query(sql, tuple(args))
     if not rows:
         return _msg(T["empty"])
-    lines = [f"**{_name(r, lang)}**  ·  {T['coin']}{r['price']:,}" for r in rows[:20]]
+    lines = [f"**{_name(r, lang)}**  ·  {r['price']:,} {_coin(lang)}" for r in rows[:20]]
     embed = {"title": "🛒 " + T["title"], "description": "\n".join(lines)[:4000], "color": 0xD11A2A,
              "footer": {"text": config.SITE_URL}}
     menu = {"type": 3, "custom_id": "pick", "placeholder": T["pick"], "options": [
-        {"label": _name(r, lang)[:100], "value": r["slug"], "description": f"{T['coin']}{r['price']:,}"[:100]} for r in rows]}
+        {"label": _name(r, lang)[:100], "value": r["slug"], "description": f"{r['price']:,} {_coin(lang)}"[:100]} for r in rows]}
     return _msg(embeds=[embed], components=[{"type": 1, "components": [menu]},
                                                               {"type": 1, "components": [{"type": 2, "style": 2, "label": T["buy"], "custom_id": "buylist"}]}],
                 ephemeral=False)
@@ -175,7 +179,7 @@ def _buylist(lang):
     lines = []
     for r in rows:
         note = (r["note_" + lang] or "").strip()
-        lines.append(f"**{_name(r, lang)}**  ·  {T['coin']}{r['price']:,}" + (f"\n> {note[:120]}" if note else ""))
+        lines.append(f"**{_name(r, lang)}**  ·  {r['price']:,} {_coin(lang)}" + (f"\n> {note[:120]}" if note else ""))
     embed = {"title": "💰 " + T["buy_title"], "description": "\n".join(lines)[:4000], "color": 0xD11A2A,
              "footer": {"text": T["buy_how"]}}
     return _msg(embeds=[embed])
@@ -188,7 +192,7 @@ def _product(slug, lang):
         return _msg(T["gone"])
     desc = (p["desc_" + lang] or p["desc_ar"] or p["desc_en"] or "")[:1500]
     embed = {"title": _name(p, lang), "description": desc, "color": 0xD11A2A, "fields": [
-        {"name": T["price"], "value": f"{T['coin']}{p['price']:,}", "inline": True},
+        {"name": T["price"], "value": f"{p['price']:,} {_coin(lang)}", "inline": True},
         {"name": "⭐", "value": (RARITY_AR.get(p["rarity"], p["rarity"]) if lang == "ar" else str(p["rarity"]).title()), "inline": True}]}
     img = p["image"] or ""
     if img.startswith("/"):

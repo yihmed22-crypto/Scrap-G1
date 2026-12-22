@@ -254,8 +254,8 @@ PRIVATE_KEYS = {
 }
 WEBHOOK_RE = re.compile(r"^https://(discord|discordapp)\.com/api/webhooks/\d+/[A-Za-z0-9_\-]+$")
 DEFAULT_TEMPLATE = {
-    "ar": "🛒 **طلب جديد #{order_id}**\nالمنتج: {product} × {qty}\nالإجمالي: ${total}\nالمشتري: {buyer}\nديسكورد: {discord}\n{note}",
-    "en": "🛒 **New order #{order_id}**\nItem: {product} × {qty}\nTotal: ${total}\nBuyer: {buyer}\nDiscord: {discord}\n{note}",
+    "ar": "🛒 **طلب جديد #{order_id}**\nالمنتج: {product} × {qty}\nالإجمالي: {total} {currency}\nالمشتري: {buyer}\nديسكورد: {discord}\n{note}",
+    "en": "🛒 **New order #{order_id}**\nItem: {product} × {qty}\nTotal: {total} {currency}\nBuyer: {buyer}\nDiscord: {discord}\n{note}",
 }
 
 
@@ -316,13 +316,23 @@ import os
 _ANY_HOST = os.environ.get("SCRAP_WEBHOOK_ALLOW_LOCAL") == "1"  # used only by the automated tests
 
 
+DEFAULT_CURRENCY = {"ar": "عملة SCRAP", "en": "SCRAP Coins"}
+
+
+def currency(lang="ar"):
+    """Currency label shown next to prices (editable in the admin settings)."""
+    lang = lang if lang in DEFAULT_CURRENCY else "ar"
+    v = (resources.get_settings().get("currency") or {}).get(lang, "").strip()
+    return v or DEFAULT_CURRENCY[lang]
+
+
 def render_message(order):
     lang = order.get("lang") or "ar"
     tpl = private_get("discord_template_" + lang) or DEFAULT_TEMPLATE[lang]
     chan = private_get("discord_ticket_channel")
     vals = {"order_id": order["id"], "product": order["product_name_" + lang] or order["product_name_en"],
             "qty": order["qty"], "total": order["price"] * order["qty"], "buyer": order["buyer"],
-            "discord": order["discord"] or "—", "note": order["note"] or ""}
+            "discord": order["discord"] or "—", "note": order["note"] or "", "currency": currency(lang)}
 
     class D(dict):
         def __missing__(self, k):

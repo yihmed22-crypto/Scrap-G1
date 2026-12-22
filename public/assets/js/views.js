@@ -29,6 +29,7 @@ export function parseOrder(str, defaults) {
   for (const k of defaults) if (!seen.has(k)) out.push({ key: k, on: true });
   return out;
 }
+const cur = () => S(shared.settings, 'currency') || t('common.currency');
 const lab = (st, key, fallback) => S(st, key) || fallback;
 
 const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
@@ -75,7 +76,7 @@ function productCard(p) {
     h('div', { class: 'card-body' },
       h('p', { class: 'eyebrow' }, catName(p)),
       h('h3', { class: 'card-title' }, link(href, null, name)),
-      h('div', { class: 'price' }, icon('coin'), h('small', null, t('common.sc')), h('strong', null, fmtNum(p.price)))));
+      h('div', { class: 'price' }, icon('coin'), h('strong', null, fmtNum(p.price)), h('small', null, cur()))));
 }
 
 function memberCard(m) {
@@ -308,7 +309,7 @@ async function sell() {
       h('div', { class: 'card-body' },
         h('h3', { class: 'card-title' }, L(b, 'name')),
         L(b, 'note') ? h('p', { class: 'fineprint' }, L(b, 'note')) : null,
-        h('div', { class: 'price' }, icon('coin'), h('small', null, t('common.currency')), h('strong', null, fmtNum(b.price)))))) : [h('p', { class: 'empty' }, t('sell.empty'))]));
+        h('div', { class: 'price' }, icon('coin'), h('strong', null, fmtNum(b.price)), h('small', null, cur()))))) : [h('p', { class: 'empty' }, t('sell.empty'))]));
   } catch (e) { grid.replaceChildren(retryBox(() => route())); }
   const dc = safeUrl(S(st, 'url_discord'));
   return { title: t('sell.title'), desc: S(st, 'sell_intro') || t('sell.intro'),
@@ -360,7 +361,7 @@ async function product({ params }) {
       h('p', { class: 'eyebrow' }, link('/shop?category=' + encodeURIComponent(p.category_slug), null, catName(p))),
       h('h1', { class: 'page-title' }, name),
       h('p', { class: 'virtual' }, t('product.virtual')),
-      h('div', { class: 'price price-lg' }, icon('coin'), h('small', null, t('common.currency')), h('strong', null, fmtNum(p.price))),
+      h('div', { class: 'price price-lg' }, icon('coin'), h('strong', null, fmtNum(p.price)), h('small', null, cur())),
       h('p', { class: 'lead' }, L(p, 'desc')),
       statBars(p),
       orderBlock(p),

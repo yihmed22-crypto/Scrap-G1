@@ -56,7 +56,7 @@ class TestDiscordShop(Base):
         self.assertEqual(s, 200); self.assertEqual(js["type"], 4)
         menu = js["data"]["components"][0]["components"][0]
         self.assertEqual(menu["custom_id"], "pick"); self.assertTrue(1 <= len(menu["options"]) <= 25)
-        self.assertIn("$", js["data"]["embeds"][0]["description"])
+        self.assertIn("SCRAP", js["data"]["embeds"][0]["description"])
         slug = menu["options"][0]["value"]
         s, _, _, js = self.call({"type": 2, "locale": "en-US", "data": {"name": "shop", "options": [{"name": "category", "value": "nope"}]}})
         self.assertIn("لا توجد", js["data"]["content"])  # Arabic regardless of Discord locale
@@ -104,7 +104,7 @@ class TestDiscordShop(Base):
         btn = js["data"]["components"][1]["components"][0]; self.assertEqual(btn["custom_id"], "buylist")
         s, _, _, js = self.call({"type": 3, "data": {"custom_id": "buylist"}})
         d = js["data"]["embeds"][0]["description"]
-        self.assertIn("نحاس", d); self.assertIn("$250", d); self.assertNotIn("مخفي", d)
+        self.assertIn("نحاس", d); self.assertIn("250 عملة SCRAP", d); self.assertNotIn("مخفي", d)
         # undo-able + backup carries it
         s, _, raw, _ = a.admin("GET", "/api/admin/backup"); self.assertEqual(s, 200)
         import io, zipfile
@@ -112,6 +112,18 @@ class TestDiscordShop(Base):
         self.assertEqual(len(data["tables"]["buylist"]), 2)
         self.assertEqual(a.admin("DELETE", f"/api/admin/buylist/{r['id']}")[0], 200)
         self.assertEqual(pub(), [])
+
+    def test_06_currency_setting(self):
+        a = self.admin_c
+        a.admin("PUT", "/api/admin/discord", {"discord_public_key": self.pk})
+        a.admin("PUT", "/api/admin/settings", {"shop_soon": "0", "currency": {"ar": "SC", "en": "SC"}}); a.admin("POST", "/api/admin/publish")
+        s, _, _, js = self.call({"type": 2, "data": {"name": "shop"}})
+        d = js["data"]["embeds"][0]["description"]
+        self.assertRegex(d, r"\d SC\n|\d SC$"); self.assertNotIn("عملة", d)
+        self.assertEqual(Client().req("GET", "/api/boot")[3]["settings"]["currency"]["ar"], "SC")
+        a.admin("PUT", "/api/admin/settings", {"currency": {"ar": "", "en": ""}}); a.admin("POST", "/api/admin/publish")
+        s, _, _, js = self.call({"type": 2, "data": {"name": "shop"}})
+        self.assertIn("عملة SCRAP", js["data"]["embeds"][0]["description"])             # empty -> default
 
 
 if __name__ == "__main__":
