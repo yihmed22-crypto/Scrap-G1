@@ -116,10 +116,10 @@ html[lang=ar] .kicker{letter-spacing:.04em;font-size:.95rem}
 .hero-title{font-size:clamp(2.5rem,8vw,5.6rem);line-height:1.05;font-weight:900;text-wrap:balance;max-width:14ch}
 html[lang=en] .hero-title{font-weight:700;text-transform:uppercase;max-width:12ch}
 .lead{font-size:clamp(1.05rem,2.2vw,1.25rem);color:#c4c5cf;max-width:60ch}
-.hero-flags{width:clamp(170px,46vw,230px);height:auto;filter:drop-shadow(0 0 18px rgba(225,10,34,.55));animation:flagsIn 1s var(--ease) both,flagsFloat 6s ease-in-out 1s infinite}
+.hero-flags{width:clamp(110px,30vw,150px);height:auto;filter:drop-shadow(0 0 18px rgba(225,10,34,.55));animation:flagsIn 1s var(--ease) both,flagsFloat 6s ease-in-out 1s infinite}
 @keyframes flagsIn{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
 @keyframes flagsFloat{50%{translate:0 -8px}}
-@media(min-width:900px){.hero-flags{position:absolute;inset-inline-end:6%;top:50%;margin-top:-130px;width:300px}}
+@media(min-width:900px){.hero-flags{position:absolute;inset-inline-end:6%;top:50%;margin-top:-95px;width:190px}}
 .hero-stats{display:flex;flex-wrap:wrap;gap:2rem 3rem;margin:1rem 0 0;padding-block-start:1.6rem;border-block-start:1px solid var(--line)}
 .hero-stat dd{margin:0;font-family:var(--font-en);font-size:2.4rem;font-weight:700;line-height:1;color:#fff}
 .hero-stat dt{color:var(--muted);font-size:.92rem;margin-block-start:.35rem}
