@@ -16,6 +16,11 @@ const A = {
   'a.tempPw': ['كلمة السر المؤقتة (انسخها وابعتها له، ما رح تظهر مرة تانية)', 'Temporary password (copy it and send it; it will not be shown again)'], 'a.lastSeen': ['آخر ظهور', 'Last seen'], 'a.view': ['عرض', 'View'],
   'a.noAccounts': ['ما في حسابات.', 'No accounts.'], 'a.all': ['الكل', 'All'], 'a.kind': ['النوع', 'Type'], 'a.kindAdmin': ['أدمن', 'Admin'], 'a.kindAccount': ['زائر', 'Visitor'],
   'a.failedOnly': ['الفاشلة فقط', 'Failed only'], 'a.okOnly': ['الناجحة فقط', 'Successful only'], 'a.device': ['الجهاز', 'Device'],
+  'a.secretSaved': ['محفوظ (اتركه فاضي لو ما بدك تغيّره)', 'Saved (leave empty to keep it)'], 'a.tsOn': ['Turnstile شغّال على التسجيل والدخول', 'Turnstile is active on sign-up and login'],
+  'a.tsOff': ['Turnstile مطفي', 'Turnstile is off'], 'a.tsTest': ['فحص الاتصال والمفتاح', 'Test connection and key'], 'a.tsClear': ['إيقاف ومسح المفاتيح', 'Turn off and clear keys'],
+  'a.tsHelp': ['كابتشا مجانية من Cloudflare. أنشئ Widget من لوحة Cloudflare (Turnstile) وضيف g1.pythonanywhere.com كـHostname، وبعدين الصق المفتاحين هون.', 'Free CAPTCHA from Cloudflare. Create a widget in the Cloudflare dashboard (Turnstile), add your site hostname, then paste both keys here.'],
+  'a.tsTestOk': ['الاتصال شغّال والمفتاح صح', 'Connection works and the secret key is valid'], 'a.tsBadSecret': ['الاتصال شغّال بس الـSecret غلط', 'Connected, but the secret key is wrong'],
+  'a.tsUnreachable': ['السيرفر ما قدر يوصل لـCloudflare (ممكن الاستضافة المجانية بتمنع). بهالحالة الكابتشا ما بتوقف حدا وبينسجّل بالسجل.', 'The server could not reach Cloudflare (a free host may block it). In that case the CAPTCHA lets requests through and logs it.'],
   's.login_required': ['إجبار تسجيل الدخول لعمل طلب أو عرض بيع', 'Require login to order or sell'],
   'a.seller': ['البايع', 'Seller'], 'a.item': ['المادة', 'Item'], 'a.askPrice': ['السعر المطلوب', 'Asking price'], 'a.categories': ['التصنيفات', 'Categories'], 'a.applications': ['طلبات الانضمام', 'Applications'],
   'a.media': ['الصور والوسائط', 'Media'], 'a.settings': ['إعدادات الموقع', 'Site settings'], 'a.users': ['المسؤولون', 'Admins'],
@@ -810,12 +815,27 @@ async function accountsPage() {
   }
   await load(); return root;
 }
+async function turnstileCard() {
+  const c = await api('GET', '/api/admin/turnstile');
+  const site = h('input', { class: 'input', dir: 'ltr', autocomplete: 'off', value: c.site_key, placeholder: '0x4AAAAAAA…' });
+  const sec = h('input', { class: 'input', dir: 'ltr', type: 'password', autocomplete: 'new-password', placeholder: c.has_secret ? t('a.secretSaved') : 'Secret key' });
+  const msg = h('p', { class: 'hint' }, c.enabled ? '✔ ' + t('a.tsOn') + (c.last ? ' · ' + c.last : '') : t('a.tsOff'));
+  const err = h('p', { class: 'msg-err', hidden: true });
+  const run = (fn) => async () => { err.hidden = true; try { await fn(); } catch (e) { err.textContent = errorText(e); err.hidden = false; } };
+  return h('div', { class: 'panel', style: { marginBlockEnd: '1rem', display: 'grid', gap: '.8rem' } },
+    h('h2', null, 'Cloudflare Turnstile'), h('p', { class: 'hint' }, t('a.tsHelp')),
+    h('div', { class: 'field' }, h('label', null, 'Site key'), site), h('div', { class: 'field' }, h('label', null, 'Secret key'), sec), msg, err,
+    h('div', { class: 'toolbar' },
+      h('button', { class: 'btn btn-primary', type: 'button', onclick: run(async () => { await api('PUT', '/api/admin/turnstile', { site_key: site.value, secret: sec.value }); toast(t('a.saved')); route(); }) }, t('a.save')),
+      h('button', { class: 'btn', type: 'button', onclick: run(async () => { const r = await api('POST', '/api/admin/turnstile/test'); msg.textContent = r.reachable ? (r.secret_ok ? '✔ ' + t('a.tsTestOk') : '✖ ' + t('a.tsBadSecret')) : '✖ ' + t('a.tsUnreachable'); }) }, t('a.tsTest')),
+      c.has_secret || c.site_key ? h('button', { class: 'btn btn-danger', type: 'button', onclick: run(async () => { await api('PUT', '/api/admin/turnstile', { clear: true }); toast(t('a.saved')); route(); }) }, t('a.tsClear')) : null));
+}
 async function seclogPage() {
   const root = h('div'), list = h('div');
   const kind = h('select', { class: 'input' }, h('option', { value: '' }, t('a.all')), h('option', { value: 'admin' }, t('a.kindAdmin')), h('option', { value: 'account' }, t('a.kindAccount')));
   const res = h('select', { class: 'input' }, h('option', { value: '' }, t('a.all')), h('option', { value: '0' }, t('a.failedOnly')), h('option', { value: '1' }, t('a.okOnly')));
   kind.addEventListener('change', load); res.addEventListener('change', load);
-  root.append(h('div', { class: 'toolbar' }, kind, res), list);
+  root.append(await turnstileCard(), h('div', { class: 'toolbar' }, kind, res), list);
   async function load() {
     const d = await api('GET', `/api/admin/security-log?kind=${kind.value}&ok=${res.value}`);
     list.replaceChildren(h('div', { class: 'table-wrap' }, h('table', null, h('thead', null, h('tr', null, ['a.date', 'a.kind', 'a.username', 'IP', 'a.status', 'a.device'].map((k) => h('th', null, k === 'IP' ? 'IP' : t(k))))),

@@ -421,7 +421,8 @@ def account_logout(req):
 @route("GET", "/api/account/me")
 def account_me(req):
     s = accounts.get_session(req.cookies.get(accounts.ACCOUNT_COOKIE, ""))
-    return respond({"account": accounts.public(s) if s else None, "login_required": cms.login_required()},
+    return respond({"account": accounts.public(s) if s else None, "login_required": cms.login_required(),
+                    "turnstile": accounts.ts_site_key()},
                    200, [("Cache-Control", "no-store")])
 
 
@@ -476,6 +477,23 @@ def admin_account_delete(req, id):
     accounts.admin_delete(aid)
     cms.log(req.session, "delete", "accounts", aid, "account #" + str(aid))
     return {"ok": True}
+
+
+@route("GET", "/api/admin/turnstile", auth=True, owner=True)
+def admin_turnstile_get(req):
+    return accounts.ts_config()
+
+
+@route("PUT", "/api/admin/turnstile", auth=True, owner=True)
+def admin_turnstile_put(req):
+    accounts.ts_save(req.json())
+    cms.log(req.session, "update", "turnstile", "", "Turnstile")
+    return accounts.ts_config()
+
+
+@route("POST", "/api/admin/turnstile/test", auth=True, owner=True)
+def admin_turnstile_test(req):
+    return accounts.ts_test()
 
 
 @route("GET", "/api/admin/security-log", auth=True, owner=True)

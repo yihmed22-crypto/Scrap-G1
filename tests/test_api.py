@@ -57,7 +57,7 @@ class Base(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp()
         env = dict(os.environ, SCRAP_DATA_DIR=cls.tmp, SCRAP_PORT=str(PORT), SCRAP_ADMIN_PASSWORD=PW,
-                   SCRAP_SITE_URL="https://scrap.example", SCRAP_WEBHOOK_ALLOW_LOCAL="1")
+                   SCRAP_SITE_URL="https://scrap.example", SCRAP_WEBHOOK_ALLOW_LOCAL="1", **getattr(cls, "extra_env", {}))
         cls.proc = subprocess.Popen([sys.executable, str(ROOT / "server.py")], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(50):
             try: http.client.HTTPConnection("127.0.0.1", PORT, timeout=1).request("GET", "/"); break

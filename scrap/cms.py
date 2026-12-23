@@ -431,6 +431,7 @@ def notify_application(app):
 
 
 # ------------------------------------------------------------ backup/restore
+SECRET_KEYS = ("discord_webhook", "turnstile_secret")
 BACKUP_TABLES = ["roles", "settings", "categories", "products", "buylist", "news", "members", "pages", "applications",
                  "accounts", "orders", "selloffers", "media", "visits_daily", "page_hits", "private_settings"]
 MAX_RESTORE = 60 * 1024 * 1024
@@ -442,7 +443,7 @@ def make_backup():
     for t in BACKUP_TABLES:
         rows = db.query(f"SELECT * FROM {t}")
         if t == "private_settings":
-            rows = [r for r in rows if r["key"] != "discord_webhook"]  # never put the secret in a file
+            rows = [r for r in rows if r["key"] not in SECRET_KEYS]  # never put secrets in a file
         tables[t] = rows
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
@@ -486,7 +487,7 @@ def restore_backup(raw, session):
             c.execute("PRAGMA defer_foreign_keys=ON")
             for t in order:
                 if t in tables:
-                    keep = "WHERE key='discord_webhook'" if t == "private_settings" else ""
+                    keep = "WHERE key IN ('discord_webhook','turnstile_secret')" if t == "private_settings" else ""
                     c.execute(f"DELETE FROM {t} {keep}")
             for t in reversed(order):
                 if t not in tables:
@@ -494,7 +495,7 @@ def restore_backup(raw, session):
                 cols = set(_cols(t))
                 for row in tables[t]:
                     vals = {k: v for k, v in row.items() if k in cols}
-                    if t == "private_settings" and vals.get("key") == "discord_webhook":
+                    if t == "private_settings" and vals.get("key") in SECRET_KEYS:
                         continue
                     if not vals:
                         continue

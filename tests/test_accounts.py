@@ -124,5 +124,73 @@ class TestAccounts(Base):
         self.assertIn("accounts", tables); self.assertNotIn("account_sessions", tables)
 
 
+class TestTurnstile(Base):
+    """Cloudflare Turnstile against a local mock of the siteverify endpoint."""
+    @classmethod
+    def setUpClass(cls):
+        import http.server, json as _json, threading, urllib.parse
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                q = urllib.parse.parse_qs(self.rfile.read(int(self.headers["Content-Length"])).decode())
+                tok, sec = q.get("response", [""])[0], q.get("secret", [""])[0]
+                if sec == "badSECRETbad":
+                    out = {"success": False, "error-codes": ["invalid-input-secret"]}
+                elif tok == "goodtoken":
+                    out = {"success": True}
+                else:
+                    out = {"success": False, "error-codes": ["invalid-input-response"]}
+                raw = _json.dumps(out).encode()
+                self.send_response(200); self.send_header("Content-Length", str(len(raw))); self.end_headers(); self.wfile.write(raw)
+            def log_message(self, *a): pass
+        cls.mock = http.server.HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=cls.mock.serve_forever, daemon=True).start()
+        cls.extra_env = {"SCRAP_TURNSTILE_URL": f"http://127.0.0.1:{cls.mock.server_port}/siteverify"}
+        super().setUpClass()
+
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        try: cls.mock.shutdown()
+        except Exception: pass
+
+    def test_turnstile_flow(self):
+        a = self.admin_c
+        self.assertEqual(Client().req("GET", "/api/account/me")[3]["turnstile"], "")
+        self.assertEqual(Client().req("GET", "/api/admin/turnstile")[0], 401)
+        self.assertEqual(a.admin("PUT", "/api/admin/turnstile", {"site_key": "bad key!"})[0], 400)
+        s, _, _, cfg = a.admin("PUT", "/api/admin/turnstile", {"site_key": "0x4AAAAAAAtestSITE", "secret": "goodSECRETgood"})
+        self.assertEqual(s, 200); self.assertTrue(cfg["enabled"]); self.assertNotIn("goodSECRETgood", str(cfg))
+        self.assertEqual(Client().req("GET", "/api/account/me")[3]["turnstile"], "0x4AAAAAAAtestSITE")
+        c = Client()
+        body = {"username": "cap_user", "password": "Visitor-Pass-123"}
+        r = c.req("POST", "/api/account/register", body); self.assertEqual((r[0], r[3]["error"]), (400, "captcha_required"))
+        r = c.req("POST", "/api/account/register", {**body, "cf_token": "nope"}); self.assertEqual((r[0], r[3]["error"]), (403, "captcha_failed"))
+        self.assertEqual(c.req("POST", "/api/account/register", {**body, "cf_token": "goodtoken"})[0], 201)
+        self.assertEqual(Client().req("POST", "/api/account/login", body)[3]["error"], "captcha_required")
+        self.assertEqual(Client().req("POST", "/api/account/login", {**body, "cf_token": "nope"})[0], 403)
+        self.assertEqual(Client().req("POST", "/api/account/login", {**body, "cf_token": "goodtoken"})[0], 200)
+        # test button + wrong secret
+        t = a.admin("POST", "/api/admin/turnstile/test")[3]; self.assertTrue(t["reachable"] and t["secret_ok"])
+        a.admin("PUT", "/api/admin/turnstile", {"site_key": "0x4AAAAAAAtestSITE", "secret": "badSECRETbad"})
+        t = a.admin("POST", "/api/admin/turnstile/test")[3]; self.assertTrue(t["reachable"]); self.assertFalse(t["secret_ok"])
+        a.admin("PUT", "/api/admin/turnstile", {"site_key": "0x4AAAAAAAtestSITE", "secret": "goodSECRETgood"})
+        # backups never contain the secret
+        import io, json, zipfile
+        raw = a.admin("GET", "/api/admin/backup")[2]
+        tables = json.loads(zipfile.ZipFile(io.BytesIO(raw)).read("data.json"))["tables"]
+        self.assertNotIn("turnstile_secret", [r["key"] for r in tables["private_settings"]])
+        # Cloudflare unreachable: requests pass (no lock-out) but it is logged
+        self.mock.shutdown(); self.mock.server_close()
+        t = a.admin("POST", "/api/admin/turnstile/test")[3]; self.assertFalse(t["reachable"])
+        self.assertEqual(Client().req("POST", "/api/account/login", {**body, "cf_token": "anything"})[0], 200)
+        log = a.admin("GET", "/api/admin/security-log")[3]["items"]
+        self.assertTrue(any(x["reason"] == "captcha_unreachable" for x in log))
+        self.assertTrue(any(x["reason"] == "captcha_failed" for x in log))
+        # turn it off again
+        a.admin("PUT", "/api/admin/turnstile", {"clear": True})
+        self.assertEqual(Client().req("GET", "/api/account/me")[3]["turnstile"], "")
+        self.assertEqual(Client().req("POST", "/api/account/login", body)[0], 200)
+
+
 if __name__ == "__main__":
     unittest.main()

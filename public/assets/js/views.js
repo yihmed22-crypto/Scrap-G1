@@ -3,7 +3,7 @@ import { h, icon, safeUrl, safeImg } from './util.js';
 import * as api from './api.js';
 import { t, L, S, getLang, fmtDate, fmtNum, errorText, addStrings } from './i18n.js';
 
-export const shared = { settings: {}, categories: [], menuPages: [], account: null, loginRequired: true };
+export const shared = { settings: {}, categories: [], menuPages: [], account: null, loginRequired: true, turnstile: '' };
 
 /* visitor account state: the CSRF token travels with every mutating request */
 export function setAccount(acc) {
@@ -12,7 +12,26 @@ export function setAccount(acc) {
   window.dispatchEvent(new CustomEvent('scrap:account'));
 }
 export async function loadAccount() {
-  try { const r = await api.get('/api/account/me', { fresh: true }); shared.loginRequired = r.login_required !== false; setAccount(r.account); } catch (e) { /* offline: stay signed out */ }
+  try { const r = await api.get('/api/account/me', { fresh: true }); shared.loginRequired = r.login_required !== false; shared.turnstile = r.turnstile || ''; setAccount(r.account); } catch (e) { /* offline: stay signed out */ }
+}
+/* Cloudflare Turnstile (free CAPTCHA): the widget fills a hidden token that we send as cf_token */
+let tsLoading = null;
+const loadTurnstile = () => tsLoading || (tsLoading = new Promise((res, rej) => {
+  if (window.turnstile) return res(window.turnstile);
+  const s = document.createElement('script');
+  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true;
+  s.onload = () => res(window.turnstile); s.onerror = () => { tsLoading = null; rej(new Error('turnstile')); };
+  document.head.append(s);
+}));
+function captcha() {
+  const box = h('div', { class: 'captcha' });
+  const state = { token: '', id: null };
+  if (shared.turnstile) {
+    loadTurnstile().then((ts) => { state.id = ts.render(box, { sitekey: shared.turnstile, theme: 'dark', language: getLang(),
+      callback: (tok) => { state.token = tok; }, 'expired-callback': () => { state.token = ''; }, 'error-callback': () => { state.token = ''; } }); }).catch(() => { /* blocked: the server decides */ });
+  }
+  state.reset = () => { state.token = ''; if (state.id !== null && window.turnstile) window.turnstile.reset(state.id); };
+  return { box, state };
 }
 const goto = (href) => window.dispatchEvent(new CustomEvent('scrap:navigate', { detail: href }));
 const loginGate = () => h('div', { class: 'panel need-login' }, h('p', null, t('acc.need')),
@@ -31,7 +50,7 @@ addStrings({
     'acc.orders': 'طلباتي', 'acc.offers': 'عروض البيع تبعي', 'acc.none': 'ما في شي لسا.', 'acc.need': 'لازم تسجّل دخول عشان تكمل.', 'acc.needBtn': 'سجّل دخول أو أنشئ حساب',
     'acc.menu': 'دخول', 'st.new': 'جديد', 'st.processing': 'قيد المعالجة', 'st.done': 'تم', 'st.cancelled': 'ملغي',
     'err.login_required': 'لازم تسجّل دخول أولًا.', 'err.username_taken': 'اسم المستخدم مأخوذ، جرّب غيره.', 'err.invalid_username': 'اسم المستخدم: 3 إلى 24 حرف إنجليزي أو رقم أو _',
-    'err.account_disabled': 'حسابك موقوف. تواصل معنا على ديسكورد.', 'err.weak_account_password': 'كلمة السر ضعيفة: 8 أحرف على الأقل وفيها حروف وأرقام.',
+    'err.account_disabled': 'حسابك موقوف. تواصل معنا على ديسكورد.', 'err.captcha_required': 'أكّد إنك مش روبوت أولًا.', 'err.captcha_failed': 'فشل التحقق، جرّب مرة ثانية.', 'err.weak_account_password': 'كلمة السر ضعيفة: 8 أحرف على الأقل وفيها حروف وأرقام.',
     'shop.sellTitle': 'بدك تبيعنا؟', 'shop.sellText': 'نشتري منكم هالمواد. دخّل ديسكورد وكلّمنا وبنتفق على السعر.', 'shop.sellAll': 'شوف القائمة كاملة',
     'sf.title': 'بدك تبيعنا؟ عبّي هالنموذج', 'sf.item': 'شو بدك تبيع', 'sf.qty': 'الكمية', 'sf.price': 'السعر اللي بدك ياه', 'sf.seller': 'اسمك في اللعبة',
     'sf.discord': 'حساب ديسكورد', 'sf.note': 'ملاحظة (اختياري)', 'sf.submit': 'أرسل عرض البيع', 'sf.sending': 'جارٍ الإرسال…',
@@ -48,7 +67,7 @@ addStrings({
     'acc.orders': 'My orders', 'acc.offers': 'My sell offers', 'acc.none': 'Nothing yet.', 'acc.need': 'You need to log in to continue.', 'acc.needBtn': 'Log in or create an account',
     'acc.menu': 'Log in', 'st.new': 'New', 'st.processing': 'Processing', 'st.done': 'Done', 'st.cancelled': 'Cancelled',
     'err.login_required': 'Please log in first.', 'err.username_taken': 'That username is taken.', 'err.invalid_username': 'Username: 3-24 letters, numbers or _',
-    'err.account_disabled': 'Your account is suspended. Contact us on Discord.', 'err.weak_account_password': 'Weak password: at least 8 characters with letters and numbers.',
+    'err.account_disabled': 'Your account is suspended. Contact us on Discord.', 'err.captcha_required': 'Please confirm you are not a robot first.', 'err.captcha_failed': 'Verification failed, try again.', 'err.weak_account_password': 'Weak password: at least 8 characters with letters and numbers.',
     'shop.sellTitle': 'Want to sell to us?', 'shop.sellText': 'We buy these items. Join our Discord and we will agree on the price.', 'shop.sellAll': 'See the full list',
     'sf.title': 'Want to sell? Fill in this form', 'sf.item': 'What do you want to sell', 'sf.qty': 'Quantity', 'sf.price': 'Your asking price', 'sf.seller': 'Your in-game name',
     'sf.discord': 'Discord handle', 'sf.note': 'Note (optional)', 'sf.submit': 'Send sell offer', 'sf.sending': 'Sending…',
@@ -365,6 +384,7 @@ async function account({ url }) {
     const mk = (kind) => {
       const err = msg(), reg = kind === 'register';
       const btn = h('button', { class: 'btn btn-primary btn-lg', type: 'submit' }, h('span', null, t(reg ? 'acc.registerBtn' : 'acc.loginBtn')));
+      const cap = captcha();
       const form = h('form', { class: 'panel auth-form', novalidate: true, hidden: reg },
         field(kind + '-u', t('acc.username'), h('input', { class: 'input', id: kind + '-u', name: 'username', required: true, maxlength: 24, autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', dir: 'ltr' })),
         reg ? field('r-d', t('acc.display'), h('input', { class: 'input', id: 'r-d', name: 'display', maxlength: 40, autocomplete: 'nickname' })) : null,
@@ -372,17 +392,19 @@ async function account({ url }) {
         field(kind + '-p', t('acc.password'), h('input', { class: 'input', id: kind + '-p', name: 'password', type: 'password', required: true, maxlength: 200, autocomplete: reg ? 'new-password' : 'current-password', dir: 'ltr' })),
         reg ? h('p', { class: 'fineprint' }, t('acc.hint')) : null,
         h('div', { class: 'hp', 'aria-hidden': 'true' }, h('label', null, 'Website', h('input', { name: 'website', tabindex: '-1', autocomplete: 'off' }))),
-        err, btn);
+        cap.box, err, btn);
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const d = Object.fromEntries(new FormData(form));
         if (!d.username || !d.password) { show(err, t('err.required_field')); return; }
+        if (shared.turnstile && !cap.state.token) { show(err, t('err.captcha_required')); return; }
+        d.cf_token = cap.state.token;
         err.hidden = true; btn.disabled = true; btn.firstChild.textContent = t('acc.busy');
         try {
           const r = await api.post('/api/account/' + kind, d);
           setAccount(r.account);
           goto(next.startsWith('/') && !next.startsWith('//') ? next : '/account');
-        } catch (ex) { show(err, errorText(ex)); btn.disabled = false; btn.firstChild.textContent = t(reg ? 'acc.registerBtn' : 'acc.loginBtn'); }
+        } catch (ex) { show(err, errorText(ex)); cap.state.reset(); btn.disabled = false; btn.firstChild.textContent = t(reg ? 'acc.registerBtn' : 'acc.loginBtn'); }
       });
       return form;
     };

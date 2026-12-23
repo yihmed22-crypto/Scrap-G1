@@ -316,3 +316,4 @@ textarea.input{resize:vertical;min-height:120px}
 @media (max-width:420px){.flags-x:not(.flags-x-lg){width:36px;height:24px}.header-tools{gap:.4rem}.brand{gap:.45rem}.brand-word{letter-spacing:.14em}}
 @media (max-width:380px){.flags-x:not(.flags-x-lg){width:30px;height:20px}.brand-word{font-size:1.15rem}.brand-mark img{width:30px;height:30px}}
 @media (max-width:340px){.flags-x:not(.flags-x-lg){display:none}}
+.captcha{min-height:0;display:flex;justify-content:flex-start}

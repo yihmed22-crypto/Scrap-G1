@@ -1,5 +1,6 @@
 """Visitor accounts: registration, login, sessions, lockout, security log, admin helpers."""
 import hashlib
+import os
 import re
 import secrets
 import time
@@ -30,6 +31,87 @@ def password_problem(pw, username=""):
     if low in COMMON or (username and (low == username.lower() or username.lower() in low and len(username) >= len(pw) - 2)):
         return "weak_account_password"
     return None
+
+
+# ------------------------------------------------- Cloudflare Turnstile (free CAPTCHA)
+TS_URL = os.environ.get("SCRAP_TURNSTILE_URL", "https://challenges.cloudflare.com/turnstile/v0/siteverify")
+TS_SITEKEY_RE = re.compile(r"^[0-9A-Za-z_-]{8,80}$")
+
+
+def _pget(key):
+    return db.scalar("SELECT value FROM private_settings WHERE key=?", (key,)) or ""
+
+
+def _pset(key, value):
+    if value:
+        db.execute("INSERT INTO private_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, value))
+    else:
+        db.execute("DELETE FROM private_settings WHERE key=?", (key,))
+
+
+def ts_site_key():
+    return _pget("turnstile_site_key") if _pget("turnstile_secret") else ""
+
+
+def ts_config():
+    return {"site_key": _pget("turnstile_site_key"), "has_secret": bool(_pget("turnstile_secret")), "enabled": bool(ts_site_key()),
+            "last": _pget("turnstile_last")}
+
+
+def ts_save(data):
+    if data.get("clear"):
+        _pset("turnstile_site_key", ""); _pset("turnstile_secret", ""); return
+    site = str(data.get("site_key", "")).strip()
+    if site and not TS_SITEKEY_RE.match(site):
+        raise ApiError(400, "invalid_field", field="site_key")
+    secret = str(data.get("secret", "")).strip()
+    if secret and not TS_SITEKEY_RE.match(secret):
+        raise ApiError(400, "invalid_field", field="secret")
+    _pset("turnstile_site_key", site)
+    if secret:
+        _pset("turnstile_secret", secret)
+
+
+def _ts_call(response, ip, secret=None):
+    import json, urllib.parse, urllib.request
+    body = urllib.parse.urlencode({"secret": secret or _pget("turnstile_secret"), "response": response, "remoteip": ip}).encode()
+    req = urllib.request.Request(TS_URL, body, {"Content-Type": "application/x-www-form-urlencoded", "User-Agent": "SCRAP-CMS/1.0"})
+    with urllib.request.urlopen(req, timeout=6) as r:
+        return json.loads(r.read(20000).decode())
+
+
+def ts_test():
+    """Reachability + secret check: a dummy token must come back as 'invalid-input-response' when the secret is right."""
+    if not _pget("turnstile_secret"):
+        raise ApiError(400, "turnstile_not_configured")
+    try:
+        r = _ts_call("test-token", "127.0.0.1")
+    except Exception as e:
+        _pset("turnstile_last", f"unreachable @ {int(time.time())}")
+        return {"reachable": False, "secret_ok": None, "error": str(e)[:120]}
+    codes = r.get("error-codes") or []
+    ok = "invalid-input-secret" not in codes and "missing-input-secret" not in codes
+    _pset("turnstile_last", f"{'ok' if ok else 'bad_secret'} @ {int(time.time())}")
+    return {"reachable": True, "secret_ok": ok, "codes": codes}
+
+
+def ts_gate(ip, ua, data, username):
+    """Verify the CAPTCHA token when Turnstile is enabled. If Cloudflare cannot be reached we let the request through
+    (so a network problem never locks everybody out) but record it in the security log."""
+    if not ts_site_key():
+        return
+    token = str(data.get("cf_token", ""))[:2100]
+    if not token:
+        log_event("account", username, ip, ua, False, "captcha_missing")
+        raise ApiError(400, "captcha_required")
+    try:
+        ok = bool(_ts_call(token, ip).get("success"))
+    except Exception:
+        log_event("account", username, ip, ua, True, "captcha_unreachable")
+        return
+    if not ok:
+        log_event("account", username, ip, ua, False, "captcha_failed")
+        raise ApiError(403, "captcha_failed")
 
 
 # --------------------------------------------------------------- security log
@@ -96,6 +178,7 @@ def register(ip, ua, data):
         raise ApiError(400, "weak_account_password")
     if not security.limiter.hit("reg-ip:" + ip, 5, 3600):
         raise ApiError(429, "too_many_requests")
+    ts_gate(ip, ua, data, username)
     if db.one("SELECT 1 AS x FROM accounts WHERE username=?", (username,)):
         raise ApiError(409, "username_taken")
     now = int(time.time())
@@ -117,6 +200,7 @@ def login(ip, ua, data):
     if not lim.hit("alogin-ip:" + ip, 30, 600):        # per-user brute force is stopped by the DB lockout below
         log_event("account", username, ip, ua, False, "rate_limited")
         raise ApiError(429, "too_many_attempts")
+    ts_gate(ip, ua, data, username)
     now = int(time.time())
     acc = db.one("SELECT * FROM accounts WHERE username=?", (username,))
     if acc and acc["locked_until"] > now:
