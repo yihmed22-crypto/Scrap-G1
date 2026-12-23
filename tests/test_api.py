@@ -36,6 +36,18 @@ class Client:
             self.cookie = hd["set-cookie"].split(";")[0]; self.csrf = js["csrf"]
         return s, hd, js
 
+    def register(self, username, pw="Visitor-Pass-123", **extra):
+        s, hd, _, js = self.req("POST", "/api/account/register", {"username": username, "password": pw, **extra})
+        if s == 201:
+            self.cookie = hd["set-cookie"].split(";")[0]; self.csrf = js["account"]["csrf"]
+        return s, js
+
+    def account_login(self, username, pw="Visitor-Pass-123"):
+        s, hd, _, js = self.req("POST", "/api/account/login", {"username": username, "password": pw})
+        if s == 200:
+            self.cookie = hd["set-cookie"].split(";")[0]; self.csrf = js["account"]["csrf"]
+        return s, js
+
     def admin(self, method, path, body=None, **kw):
         return self.req(method, path, body, {"X-CSRF-Token": self.csrf, **kw.pop("headers", {})}, **kw)
 

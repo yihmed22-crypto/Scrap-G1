@@ -7,7 +7,7 @@ import time
 from http.cookies import SimpleCookie
 from urllib.parse import parse_qs, urlparse
 
-from . import cms, config, db, media, resources, security
+from . import accounts, cms, config, db, media, resources, security
 from .resources import ApiError
 
 COOKIE = "scrap_sid"
@@ -333,7 +333,7 @@ def order_create(req):
     data = req.json()
     if str(data.get("website", "")).strip():
         return {"ok": True}
-    o = cms.create_order(req.ip, data)
+    o = cms.create_order(req.ip, data, account_session(req))
     return {"ok": True, "id": o["id"]}
 
 
@@ -342,7 +342,7 @@ def sell_offer_create(req):
     data = req.json()
     if str(data.get("website", "")).strip():
         return {"ok": True}
-    o = cms.create_sell_offer(req.ip, data)
+    o = cms.create_sell_offer(req.ip, data, account_session(req))
     return {"ok": True, "id": o["id"]}
 
 
@@ -368,20 +368,139 @@ def _user_payload(s, csrf=True):
     return out
 
 
+# --------------------------------------------------------- visitor accounts
+def acct_cookie(token, clear=False, secure=False):
+    parts = [f"{accounts.ACCOUNT_COOKIE}={token}", "Path=/", "HttpOnly", "SameSite=Strict"]
+    if clear:
+        parts += ["Max-Age=0", "Expires=Thu, 01 Jan 1970 00:00:00 GMT"]
+    else:
+        parts.append(f"Max-Age={accounts.SESSION_DAYS * 86400}")
+    if secure:
+        parts.append("Secure")
+    return "; ".join(parts)
+
+
+def account_session(req):
+    """The signed-in visitor account for this request (or None). Mutating calls must carry the CSRF token."""
+    s = accounts.get_session(req.cookies.get(accounts.ACCOUNT_COOKIE, ""))
+    if s and req.method not in ("GET", "HEAD"):
+        sent = req.header("X-CSRF-Token")
+        if not sent or not hmac.compare_digest(sent, s["csrf"]):
+            raise ApiError(403, "bad_csrf")
+    return s
+
+
+def need_account(req):
+    s = account_session(req)
+    if not s:
+        raise ApiError(401, "login_required")
+    return s
+
+
+@route("POST", "/api/account/register")
+def account_register(req):
+    data = req.json()
+    if str(data.get("website", "")).strip():
+        return {"ok": True}
+    token, me = accounts.register(req.ip, req.header("User-Agent"), data)
+    return respond({"account": me}, 201, [("Set-Cookie", acct_cookie(token, secure=req.secure))])
+
+
+@route("POST", "/api/account/login")
+def account_login(req):
+    token, me = accounts.login(req.ip, req.header("User-Agent"), req.json())
+    return respond({"account": me}, 200, [("Set-Cookie", acct_cookie(token, secure=req.secure))])
+
+
+@route("POST", "/api/account/logout")
+def account_logout(req):
+    accounts.destroy_session(req.cookies.get(accounts.ACCOUNT_COOKIE, ""))
+    return respond({"ok": True}, 200, [("Set-Cookie", acct_cookie("", clear=True, secure=req.secure))])
+
+
+@route("GET", "/api/account/me")
+def account_me(req):
+    s = accounts.get_session(req.cookies.get(accounts.ACCOUNT_COOKIE, ""))
+    return respond({"account": accounts.public(s) if s else None, "login_required": cms.login_required()},
+                   200, [("Cache-Control", "no-store")])
+
+
+@route("PUT", "/api/account/profile")
+def account_profile(req):
+    s = need_account(req)
+    return {"account": {**accounts.update_profile(s, req.json()), "csrf": s["csrf"]}}
+
+
+@route("PUT", "/api/account/password")
+def account_password(req):
+    s = need_account(req)
+    accounts.change_password(req.ip, req.header("User-Agent"), s, req.json())
+    return {"ok": True}
+
+
+@route("GET", "/api/account/mine")
+def account_mine(req):
+    return respond(accounts.mine(need_account(req)), 200, [("Cache-Control", "no-store")])
+
+
+# admin side: accounts + security log (owner only)
+@route("GET", "/api/admin/accounts", auth=True, owner=True)
+def admin_accounts(req):
+    return {"items": accounts.admin_list(req.query.get("q", "").strip(), req.query.get("status", ""))}
+
+
+@route("GET", "/api/admin/accounts/<id>", auth=True, owner=True)
+def admin_account_get(req, id):
+    return accounts.admin_detail(_int(id, 0, 0, 10 ** 9))
+
+
+@route("PUT", "/api/admin/accounts/<id>", auth=True, owner=True)
+def admin_account_put(req, id):
+    aid = _int(id, 0, 0, 10 ** 9)
+    accounts.admin_update(aid, req.json())
+    cms.log(req.session, "update", "accounts", aid, "account #" + str(aid))
+    return accounts.admin_detail(aid)
+
+
+@route("POST", "/api/admin/accounts/<id>/password", auth=True, owner=True)
+def admin_account_reset(req, id):
+    aid = _int(id, 0, 0, 10 ** 9)
+    pw = accounts.admin_reset_password(aid)
+    cms.log(req.session, "reset_password", "accounts", aid, "account #" + str(aid))
+    return {"password": pw}
+
+
+@route("DELETE", "/api/admin/accounts/<id>", auth=True, owner=True)
+def admin_account_delete(req, id):
+    aid = _int(id, 0, 0, 10 ** 9)
+    accounts.admin_delete(aid)
+    cms.log(req.session, "delete", "accounts", aid, "account #" + str(aid))
+    return {"ok": True}
+
+
+@route("GET", "/api/admin/security-log", auth=True, owner=True)
+def admin_security_log(req):
+    return {"items": accounts.security_log(req.query.get("kind", ""), req.query.get("ok", ""))}
+
+
 @route("POST", "/api/admin/login")
 def login(req):
     data = req.json()
     username = str(data.get("username", "")).strip()[:64]
     password = str(data.get("password", ""))[:200]
     lim = security.limiter
+    ua = req.header("User-Agent")
     if not lim.hit("login-ip:" + req.ip, 20, 600) or not lim.hit("login-user:" + username.lower(), 8, 900):
+        accounts.log_event("admin", username, req.ip, ua, False, "rate_limited")
         raise ApiError(429, "too_many_attempts")
     now = int(time.time())
     user = db.one("SELECT * FROM users WHERE username=?", (username,))
     if user and user["locked_until"] > now:
         security.burn_time(password)
+        accounts.log_event("admin", username, req.ip, ua, False, "locked")
         raise ApiError(429, "too_many_attempts")
     if not user or not security.verify_password(password, user["password_hash"]):
+        accounts.log_event("admin", username, req.ip, ua, False, "bad_credentials")
         if user:
             fails = user["failed_attempts"] + 1
             if fails >= config.LOGIN_MAX_FAILS:
@@ -393,6 +512,7 @@ def login(req):
             security.burn_time(password)
         raise ApiError(401, "invalid_credentials")
     db.execute("UPDATE users SET failed_attempts=0, locked_until=0, last_login=? WHERE id=?", (now, user["id"]))
+    accounts.log_event("admin", username, req.ip, ua, True, "login")
     security.purge_expired()
     token, csrf = security.create_session(user["id"], req.ip, req.header("User-Agent"))
     s = {"username": user["username"], "role": user["role"], "must_change": user["must_change"], "csrf": csrf,

@@ -116,9 +116,13 @@ class TestCMS(Base):
         a = self.admin_c
         prod = Client().req("GET", "/api/products?limit=1")[3]["items"][0]
         c = Client()
-        self.assertEqual(c.req("POST", "/api/orders", {"buyer": "Z", "product": prod["slug"]})[0], 400)
-        self.assertEqual(c.req("POST", "/api/orders", {"buyer": "Zed", "product": "nope"})[0], 404)
-        self.assertEqual(c.req("POST", "/api/orders", {"buyer": "Zed", "product": prod["slug"], "qty": 500})[0], 400)
+        self.assertEqual(c.req("POST", "/api/orders", {"buyer": "Zed", "product": prod["slug"]})[0], 401)   # login required
+        self.assertEqual(c.register("zed_buyer")[0], 201)
+        c.admin = c.admin                                                                                       # (csrf-carrying helper)
+        order = lambda body: c.admin("POST", "/api/orders", body)
+        self.assertEqual(order({"buyer": "Z", "product": prod["slug"]})[0], 400)
+        self.assertEqual(order({"buyer": "Zed", "product": "nope"})[0], 404)
+        self.assertEqual(order({"buyer": "Zed", "product": prod["slug"], "qty": 500})[0], 400)
         # local mock webhook receives the notification
         got = []
         class H(http.server.BaseHTTPRequestHandler):
@@ -133,7 +137,7 @@ class TestCMS(Base):
         self.assertEqual(s, 200); self.assertFalse(d["webhook_set"]); self.assertNotIn("discord_webhook", d)
         s, _, _, d = a.admin("PUT", "/api/admin/discord", {"discord_webhook": hook})
         self.assertTrue(d["webhook_set"]); self.assertNotIn(hook, json.dumps(d))   # secret never echoed back
-        s, _, _, o = c.req("POST", "/api/orders", {"buyer": "Zed", "discord": "zed#1", "product": prod["slug"], "qty": 2, "lang": "en", "note": "asap"})
+        s, _, _, o = order({"buyer": "Zed", "discord": "zed#1", "product": prod["slug"], "qty": 2, "lang": "en", "note": "asap"})
         self.assertEqual(s, 200)
         orders = a.admin("GET", "/api/admin/orders")[3]["items"]
         self.assertEqual(orders[0]["qty"], 2); self.assertEqual(orders[0]["price"], prod["price"]); self.assertEqual(orders[0]["status"], "new")

@@ -247,7 +247,7 @@ APPLICATIONS = Resource(
     "created_at DESC", ("gamertag", "discord"), (),
 )
 
-RESERVED_SLUGS = {"news", "gang", "shop", "sell", "join", "admin", "api", "assets", "uploads", "p", "robots", "sitemap"}
+RESERVED_SLUGS = {"news", "gang", "shop", "sell", "join", "account", "admin", "api", "assets", "uploads", "p", "robots", "sitemap"}
 VIDEO_RE = re.compile(r"^https://(www\.)?(youtube\.com/watch\?v=|youtu\.be/|youtube\.com/embed/|vimeo\.com/|player\.vimeo\.com/video/)[A-Za-z0-9_\-/?=&.]+$|^(/uploads|/assets)/[A-Za-z0-9_./-]+\.(mp4|webm)$|^https://[^\s<>\"']+\.(mp4|webm)$", re.I)
 
 
@@ -374,6 +374,7 @@ SETTINGS = {
     "announce_url": (PLAIN, F("url", max=300)),
     # shop orders
     "orders_enabled": (PLAIN, F("bool", default=1)),
+    "login_required": (PLAIN, F("bool", default=1)),
     "shop_confirm_text": (LANG, F("long", max=400)),
     "currency": (LANG, F("text", max=30)),
     "shop_soon": (PLAIN, F("bool", default=0)),

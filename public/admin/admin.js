@@ -8,6 +8,15 @@ const A = {
   'a.signin': ['دخول', 'Sign in'], 'a.signout': ['تسجيل الخروج', 'Sign out'], 'a.viewsite': ['عرض الموقع', 'View site'],
   'a.dashboard': ['لوحة المعلومات', 'Dashboard'], 'a.news': ['الأخبار', 'News'], 'a.members': ['أعضاء العصابة', 'Members'],
   'a.products': ['المنتجات', 'Products'], 'a.buylist': ['قائمة الشراء', 'Buy list'], 'a.selloffers': ['عروض البيع', 'Sell offers'],
+  'a.accounts': ['المستخدمون', 'Users'], 'a.seclog': ['سجل الدخول والأمان', 'Login & security log'], 'a.account': ['الحساب', 'Account'],
+  'a.accountsCount': ['عدد الحسابات', 'Accounts'], 'a.online': ['متصل الآن', 'Online now'], 'a.offline': ['غير متصل', 'Offline'], 'a.failed24': ['دخول فاشل (24 ساعة)', 'Failed logins (24h)'],
+  'a.search': ['بحث...', 'Search...'], 'a.allStatuses': ['كل الحالات', 'All statuses'], 'as.active': ['فعّال', 'Active'], 'as.disabled': ['موقوف', 'Suspended'], 'as.banned': ['محظور', 'Banned'],
+  'a.created': ['تاريخ التسجيل', 'Registered'], 'a.logins': ['مرات الدخول', 'Logins'], 'a.sessions': ['جلسات مفتوحة', 'Open sessions'], 'a.selloffers2': ['عروض البيع', 'Sell offers'],
+  'a.recentLogins': ['آخر محاولات الدخول', 'Recent login attempts'], 'a.unlock': ['فك القفل', 'Unlock'], 'a.confirmResetPw': ['بدك تعمل كلمة سر مؤقتة وتطلّع الحساب من كل الأجهزة؟', 'Create a temporary password and sign the account out everywhere?'],
+  'a.tempPw': ['كلمة السر المؤقتة (انسخها وابعتها له، ما رح تظهر مرة تانية)', 'Temporary password (copy it and send it; it will not be shown again)'], 'a.lastSeen': ['آخر ظهور', 'Last seen'], 'a.view': ['عرض', 'View'],
+  'a.noAccounts': ['ما في حسابات.', 'No accounts.'], 'a.all': ['الكل', 'All'], 'a.kind': ['النوع', 'Type'], 'a.kindAdmin': ['أدمن', 'Admin'], 'a.kindAccount': ['زائر', 'Visitor'],
+  'a.failedOnly': ['الفاشلة فقط', 'Failed only'], 'a.okOnly': ['الناجحة فقط', 'Successful only'], 'a.device': ['الجهاز', 'Device'],
+  's.login_required': ['إجبار تسجيل الدخول لعمل طلب أو عرض بيع', 'Require login to order or sell'],
   'a.seller': ['البايع', 'Seller'], 'a.item': ['المادة', 'Item'], 'a.askPrice': ['السعر المطلوب', 'Asking price'], 'a.categories': ['التصنيفات', 'Categories'], 'a.applications': ['طلبات الانضمام', 'Applications'],
   'a.media': ['الصور والوسائط', 'Media'], 'a.settings': ['إعدادات الموقع', 'Site settings'], 'a.users': ['المسؤولون', 'Admins'],
   'a.account': ['حسابي', 'My account'], 'a.add': ['إضافة', 'Add'], 'a.edit': ['تعديل', 'Edit'], 'a.delete': ['حذف', 'Delete'],
@@ -152,7 +161,7 @@ const langMini = () => h('div', { class: 'lang-mini', style: { justifySelf: 'cen
 
 /* -------------------------------------------------------------------- shell */
 /* [page, required permission | 'owner' | null] */
-const NAV = [['dashboard'], ['news', 'news'], ['pages', 'pages'], ['members', 'members'], ['products', 'products'], ['buylist', 'products'], ['categories', 'products'], ['orders', 'orders'], ['selloffers', 'orders'], ['applications', 'applications'],
+const NAV = [['dashboard'], ['news', 'news'], ['pages', 'pages'], ['members', 'members'], ['products', 'products'], ['buylist', 'products'], ['categories', 'products'], ['orders', 'orders'], ['selloffers', 'orders'], ['accounts', 'owner'], ['seclog', 'owner'], ['applications', 'applications'],
   ['media', 'media'], ['design', 'design'], ['settings', 'settings'], ['discord', 'discord'], ['roles', 'owner'], ['users', 'owner'], ['audit', 'audit'], ['backup', 'backup'], ['account']];
 const allowed = (r) => !r || (r === 'owner' ? me.role === 'owner' : (me.perms || []).includes(r));
 let pending = [];
@@ -387,20 +396,20 @@ const PAGES = {
   orders: () => crudPage({
     name: 'orders', noCreate: true,
     columns: [{ label: '#', render: (r) => r.id }, { label: 'a.product', cls: 'title-cell', render: (r) => [nm(r, 'product_name'), h('span', { class: 'sub' }, `× ${r.qty}`)] },
-      { label: 'a.buyer', render: (r) => [r.buyer, r.discord ? h('span', { class: 'sub' }, r.discord) : null] }, { label: 'a.total', render: (r) => fmtNum(r.price * r.qty) },
+      { label: 'a.buyer', render: (r) => [r.buyer, r.discord ? h('span', { class: 'sub' }, r.discord) : null] }, { label: 'a.account', render: (r) => r.account_name || '—' }, { label: 'a.total', render: (r) => fmtNum(r.price * r.qty) },
       { label: 'a.date', render: (r) => fmtDate(r.created_at) },
       { label: 'a.status', render: (r) => h('span', { class: 'pill ' + ({ new: 'warn', processing: '', done: 'ok', cancelled: 'bad' }[r.status]) }, t('st.' + r.status)) }],
-    fields: () => [{ type: 'ro', k: 'product_name_en', label: 'a.product' }, { type: 'ro', k: 'buyer', label: 'a.buyer' }, { type: 'ro', k: 'discord', label: 'a.discord' }, { type: 'ro', k: 'note', label: 'a.note' },
+    fields: () => [{ type: 'ro', k: 'product_name_en', label: 'a.product' }, { type: 'ro', k: 'account_name', label: 'a.account' }, { type: 'ro', k: 'buyer', label: 'a.buyer' }, { type: 'ro', k: 'discord', label: 'a.discord' }, { type: 'ro', k: 'note', label: 'a.note' },
       F.select('status', 'a.status', () => ['new', 'processing', 'done', 'cancelled'].map((x) => [x, t('st.' + x)])),
       F.text('ticket_url', 'a.ticket', { max: 300, dir: 'ltr', full: true }), F.long('admin_note', 'a.adminNote', { max: 1000, rows: 3 })],
   }),
   selloffers: () => crudPage({
     name: 'selloffers', noCreate: true,
     columns: [{ label: '#', render: (r) => r.id }, { label: 'a.item', cls: 'title-cell', render: (r) => [r.item, h('span', { class: 'sub' }, `× ${r.qty}`)] },
-      { label: 'a.seller', render: (r) => [r.seller, r.discord ? h('span', { class: 'sub' }, r.discord) : null] }, { label: 'a.askPrice', render: (r) => fmtNum(r.price) },
+      { label: 'a.seller', render: (r) => [r.seller, r.discord ? h('span', { class: 'sub' }, r.discord) : null] }, { label: 'a.account', render: (r) => r.account_name || '—' }, { label: 'a.askPrice', render: (r) => fmtNum(r.price) },
       { label: 'a.date', render: (r) => fmtDate(r.created_at) },
       { label: 'a.status', render: (r) => h('span', { class: 'pill ' + ({ new: 'warn', processing: '', done: 'ok', cancelled: 'bad' }[r.status]) }, t('st.' + r.status)) }],
-    fields: () => [{ type: 'ro', k: 'item', label: 'a.item' }, { type: 'ro', k: 'qty', label: 'a.qty' }, { type: 'ro', k: 'price', label: 'a.askPrice' }, { type: 'ro', k: 'seller', label: 'a.seller' },
+    fields: () => [{ type: 'ro', k: 'item', label: 'a.item' }, { type: 'ro', k: 'qty', label: 'a.qty' }, { type: 'ro', k: 'price', label: 'a.askPrice' }, { type: 'ro', k: 'account_name', label: 'a.account' }, { type: 'ro', k: 'seller', label: 'a.seller' },
       { type: 'ro', k: 'discord', label: 'a.discord' }, { type: 'ro', k: 'note', label: 'a.note' },
       F.select('status', 'a.status', () => ['new', 'processing', 'done', 'cancelled'].map((x) => [x, t('st.' + x)])),
       F.long('admin_note', 'a.adminNote', { max: 1000, rows: 3 })],
@@ -458,7 +467,7 @@ async function dashboard() {
   return h('div', null,
     h('p', { class: 'hint', style: { marginBlockEnd: '1rem' } }, `${t('a.hello')}, ${me.username}`),
     h('div', { class: 'cards' }, card(s.visits_today, t('a.visitsToday'), '#/dashboard'), card(s.uniques_7d, t('a.uniques7'), '#/dashboard'), card(s.visits_7d, t('a.views7'), '#/dashboard'), card(s.visits_total, t('a.viewsTotal'), '#/dashboard'),
-      card(s.orders_new, t('a.newOrders'), '#/orders'), card(s.applications_new, t('a.newApps'), '#/applications'), card(s.members, t('a.members'), '#/members'), card(s.products, t('a.products'), '#/products'),
+      card(s.orders_new, t('a.newOrders'), '#/orders'), card(s.accounts, t('a.accountsCount'), '#/accounts'), card(s.accounts_online, t('a.online'), '#/accounts'), card(s.failed_logins_24h, t('a.failed24'), '#/seclog'), card(s.applications_new, t('a.newApps'), '#/applications'), card(s.members, t('a.members'), '#/members'), card(s.products, t('a.products'), '#/products'),
       card(s.news, t('a.news'), '#/news'), card(s.pages, t('a.pagesCount'), '#/pages'), card(s.orders, t('a.orders'), '#/orders'), card(s.revenue_done, t('a.revenue'), '#/orders')),
     h('div', { class: 'panel', style: { marginBlockEnd: '1rem' } }, h('h2', null, t('a.last14')), chart),
     h('div', { class: 'grid2 dash2' },
@@ -504,7 +513,7 @@ const SET_GROUPS = [
     ['stat1_value', 'plain'], ['stat1_label', 'text'], ['stat2_value', 'plain'], ['stat2_label', 'text'], ['stat3_value', 'plain'], ['stat3_label', 'text']]],
   ['g.intro', [['gang_intro', 'long'], ['news_intro', 'long'], ['shop_intro', 'long'], ['sell_intro', 'long'], ['join_title', 'text'], ['join_text', 'long']]],
   ['g.labels', [['nav_home', 'text'], ['nav_news', 'text'], ['nav_gang', 'text'], ['nav_shop', 'text'], ['nav_sell', 'text'], ['nav_join', 'text'], ['btn_hero_join', 'text'], ['btn_hero_shop', 'text'], ['btn_discord', 'text'], ['btn_order', 'text']]],
-  ['g.shopcfg', [['currency', 'text'], ['shop_soon', 'bool'], ['shop_soon_text', 'long'], ['sell_box_title', 'text'], ['sell_box_text', 'long'], ['orders_enabled', 'bool'], ['shop_confirm_text', 'long']]],
+  ['g.shopcfg', [['currency', 'text'], ['shop_soon', 'bool'], ['shop_soon_text', 'long'], ['login_required', 'bool'], ['sell_box_title', 'text'], ['sell_box_text', 'long'], ['orders_enabled', 'bool'], ['shop_confirm_text', 'long']]],
   ['g.social', [['url_discord', 'url'], ['url_youtube', 'url'], ['url_x', 'url'], ['url_twitch', 'url']]],
   ['g.seo', [['site_tagline', 'text'], ['seo_description', 'long'], ['footer_text', 'long']]],
 ];
@@ -551,7 +560,7 @@ function settingsBuilder(cur, groups, onChange) {
         const i = h('input', { class: 'input', type: 'number', min: arg1, max: arg2, value: plainVal(k) || 1200, style: { maxWidth: '160px' }, oninput: fire });
         getters[k] = () => i.value; grid.append(h('div', { class: 'field' }, h('label', null, label), i));
       } else if (kind === 'bool') {
-        const c = h('input', { type: 'checkbox', checked: k === 'orders_enabled' ? plainVal(k) !== '0' : plainVal(k) === '1', onchange: fire });
+        const c = h('input', { type: 'checkbox', checked: (k === 'orders_enabled' || k === 'login_required') ? plainVal(k) !== '0' : plainVal(k) === '1', onchange: fire });
         getters[k] = () => c.checked; grid.append(h('label', { class: 'check' }, c, h('span', null, label)));
       } else if (kind === 'order') {
         const keys = arg1.split(','), pre = arg2; let list = [];
@@ -754,6 +763,68 @@ async function usersPage() {
   await load(); return root;
 }
 
+/* visitor accounts + security log (owner only) */
+const dot = (on) => h('span', { class: 'pill ' + (on ? 'ok' : ''), title: on ? t('a.online') : '' }, on ? '● ' + t('a.online') : t('a.offline'));
+const acctPill = (st) => h('span', { class: 'pill ' + ({ active: 'ok', disabled: 'warn', banned: 'bad' }[st] || '') }, t('as.' + st));
+async function accountsPage() {
+  const root = h('div'), list = h('div');
+  const q = h('input', { class: 'input', type: 'search', placeholder: t('a.search'), autocomplete: 'off' });
+  const sf = h('select', { class: 'input' }, h('option', { value: '' }, t('a.allStatuses')), ['active', 'disabled', 'banned'].map((x) => h('option', { value: x }, t('as.' + x))));
+  let timer; const reload = () => { clearTimeout(timer); timer = setTimeout(load, 250); };
+  q.addEventListener('input', reload); sf.addEventListener('change', load);
+  root.append(h('div', { class: 'toolbar' }, q, sf), list);
+
+  async function open(id) {
+    const d = await api('GET', `/api/admin/accounts/${id}`);
+    const note = h('textarea', { class: 'input', rows: 2, maxlength: 1000 }, d.admin_note || '');
+    const st = h('select', { class: 'input' }, ['active', 'disabled', 'banned'].map((x) => h('option', { value: x }, t('as.' + x)))); st.value = d.status;
+    const err = h('p', { class: 'msg-err', hidden: true }), tmp = h('p', { class: 'msg-ok', hidden: true, dir: 'ltr', style: { userSelect: 'all' } });
+    const rows = (arr, cols) => arr.length ? h('div', { class: 'table-wrap' }, h('table', null, h('tbody', null, arr.map((r) => h('tr', null, cols(r).map((c) => h('td', null, c)))))))  : h('p', { class: 'hint' }, '—');
+    const body = h('div', { style: { display: 'grid', gap: '1rem' } },
+      h('p', null, `@${d.username} · ${d.display || ''} · ${d.discord || '—'}`),
+      h('p', { class: 'hint' }, `${t('a.created')}: ${fmtDate(d.created_at)} · ${t('a.lastLogin')}: ${d.last_login ? fmtDate(d.last_login) : '—'} · ${t('a.logins')}: ${d.login_count} · IP: ${d.last_ip || '—'} · ${t('a.sessions')}: ${d.sessions}`),
+      h('div', { class: 'field' }, h('label', null, t('a.status')), st), h('div', { class: 'field' }, h('label', null, t('a.adminNote')), note),
+      h('h3', null, t('a.orders')), rows(d.orders, (r) => [`#${r.id}`, nm(r, 'product_name') + ' × ' + r.qty, t('st.' + r.status), fmtDate(r.created_at)]),
+      h('h3', null, t('a.selloffers')), rows(d.offers, (r) => [`#${r.id}`, r.item + ' × ' + r.qty, t('st.' + r.status), fmtDate(r.created_at)]),
+      h('h3', null, t('a.recentLogins')), rows(d.logins, (r) => [fmtDate(r.at), r.ip, h('span', { class: 'pill ' + (r.ok ? 'ok' : 'bad') }, r.reason)]),
+      err, tmp);
+    const mk = (label, cls, fn) => h('button', { class: 'btn ' + cls, type: 'button', onclick: async () => { err.hidden = true; try { await fn(); } catch (e) { err.textContent = errorText(e); err.hidden = false; } } }, label);
+    const m = modal('@' + d.username, body, (close) => [
+      mk(t('a.delete'), 'btn-danger', async () => { if (await confirmBox(t('a.confirmDelete'))) { await api('DELETE', `/api/admin/accounts/${id}`); close(); load(); } }),
+      mk(t('a.unlock'), '', async () => { await api('PUT', `/api/admin/accounts/${id}`, { unlock: true }); toast(t('a.saved')); }),
+      mk(t('a.resetPw'), '', async () => { if (!(await confirmBox(t('a.confirmResetPw'), t('a.resetPw'), 'btn-primary'))) return; const r = await api('POST', `/api/admin/accounts/${id}/password`); tmp.textContent = t('a.tempPw') + ': ' + r.password; tmp.hidden = false; }),
+      mk(t('a.save'), 'btn-primary', async () => { await api('PUT', `/api/admin/accounts/${id}`, { status: st.value, admin_note: note.value }); toast(t('a.saved')); close(); load(); })], { wide: true });
+    return m;
+  }
+  async function load() {
+    const p = new URLSearchParams({ q: q.value.trim(), status: sf.value });
+    const d = await api('GET', '/api/admin/accounts?' + p);
+    const on = d.items.filter((r) => r.online).length;
+    list.replaceChildren(h('p', { class: 'hint', style: { marginBlockEnd: '.6rem' } }, `${t('a.accountsCount')}: ${d.items.length} · ${t('a.online')}: ${on}`),
+      h('div', { class: 'table-wrap' }, h('table', null, h('thead', null, h('tr', null, ['a.username', 'a.discord', 'a.status', 'a.orders', 'a.lastSeen', 'a.actions'].map((k) => h('th', { class: k === 'a.actions' ? 'actions' : '' }, t(k))))),
+        h('tbody', null, d.items.length ? d.items.map((r) => h('tr', null,
+          h('td', { class: 'title-cell' }, r.username, h('span', { class: 'sub' }, r.display || '')),
+          h('td', null, r.discord || '—'), h('td', null, acctPill(r.status), ' ', r.online ? dot(true) : null),
+          h('td', null, `${r.orders} / ${r.offers}`), h('td', null, r.last_seen ? fmtDate(r.last_seen) : '—'),
+          h('td', { class: 'actions' }, h('button', { class: 'btn btn-sm', type: 'button', onclick: () => open(r.id).catch(fail) }, t('a.view'))))) : [h('tr', null, h('td', { colspan: 6, class: 'hint' }, t('a.noAccounts')))]))));
+  }
+  await load(); return root;
+}
+async function seclogPage() {
+  const root = h('div'), list = h('div');
+  const kind = h('select', { class: 'input' }, h('option', { value: '' }, t('a.all')), h('option', { value: 'admin' }, t('a.kindAdmin')), h('option', { value: 'account' }, t('a.kindAccount')));
+  const res = h('select', { class: 'input' }, h('option', { value: '' }, t('a.all')), h('option', { value: '0' }, t('a.failedOnly')), h('option', { value: '1' }, t('a.okOnly')));
+  kind.addEventListener('change', load); res.addEventListener('change', load);
+  root.append(h('div', { class: 'toolbar' }, kind, res), list);
+  async function load() {
+    const d = await api('GET', `/api/admin/security-log?kind=${kind.value}&ok=${res.value}`);
+    list.replaceChildren(h('div', { class: 'table-wrap' }, h('table', null, h('thead', null, h('tr', null, ['a.date', 'a.kind', 'a.username', 'IP', 'a.status', 'a.device'].map((k) => h('th', null, k === 'IP' ? 'IP' : t(k))))),
+      h('tbody', null, d.items.map((r) => h('tr', null, h('td', null, fmtDate(r.at)), h('td', null, h('span', { class: 'pill' }, t(r.kind === 'admin' ? 'a.kindAdmin' : 'a.kindAccount'))), h('td', null, r.username || '—'), h('td', { dir: 'ltr' }, r.ip),
+        h('td', null, h('span', { class: 'pill ' + (r.ok ? 'ok' : 'bad') }, r.reason)), h('td', { class: 'hint' }, (r.ua || '').slice(0, 60))))))));
+  }
+  await load(); return root;
+}
+
 /* ------------------------------------------------------------------- router */
 async function refreshCounts() { try { counts = await api('GET', '/api/admin/stats'); const b = $('.side .badge'); if (b) b.textContent = counts.applications_new; } catch (e) { /* ignore */ } }
 
@@ -765,7 +836,7 @@ async function route() {
   await refreshPending();
   shell(page, h('div', { class: 'loading' }, '…'));
   try {
-    const view = await ({ dashboard, account: accountPage, media: mediaPage, settings: settingsPage, design: designPage, discord: discordPage, roles: rolesPage, audit: auditPage, backup: backupPage, users: usersPage }[page] || PAGES[page])();
+    const view = await ({ dashboard, account: accountPage, media: mediaPage, settings: settingsPage, design: designPage, discord: discordPage, roles: rolesPage, audit: auditPage, backup: backupPage, users: usersPage, accounts: accountsPage, seclog: seclogPage }[page] || PAGES[page])();
     if (!me) return;
     if (page !== 'dashboard') await refreshCounts();
     shell(page, view);

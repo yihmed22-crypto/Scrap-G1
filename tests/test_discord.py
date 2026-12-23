@@ -131,14 +131,16 @@ class TestDiscordShop(Base):
     def test_07_sell_offers(self):
         a = self.admin_c
         c = Client()
+        self.assertEqual(c.admin("POST", "/api/sell-offers", {"item": "نحاس", "seller": "Abu Test"})[0], 401)   # login required
+        self.assertEqual(c.register("abu_seller")[0], 201)
         ok = {"item": "نحاس", "qty": 5, "price": 900, "seller": "Abu Test", "discord": "abu#1", "note": "جاهز"}
-        s, _, _, r = c.req("POST", "/api/sell-offers", ok)
+        s, _, _, r = c.admin("POST", "/api/sell-offers", ok)
         self.assertEqual(s, 200, r); self.assertTrue(r["ok"])
         # validation + honeypot (silently accepted, nothing stored)
-        self.assertEqual(c.req("POST", "/api/sell-offers", {**ok, "seller": "x"})[0], 400)
-        self.assertEqual(c.req("POST", "/api/sell-offers", {**ok, "item": ""})[0], 400)
-        self.assertEqual(c.req("POST", "/api/sell-offers", {**ok, "price": -5})[0], 400)
-        s, _, _, hp = c.req("POST", "/api/sell-offers", {**ok, "website": "bot"}); self.assertEqual(s, 200)
+        self.assertEqual(c.admin("POST", "/api/sell-offers", {**ok, "seller": "x"})[0], 400)
+        self.assertEqual(c.admin("POST", "/api/sell-offers", {**ok, "item": ""})[0], 400)
+        self.assertEqual(c.admin("POST", "/api/sell-offers", {**ok, "price": -5})[0], 400)
+        s, _, _, hp = c.admin("POST", "/api/sell-offers", {**ok, "website": "bot"}); self.assertEqual(s, 200)
         # admin only, no create from admin, status can change
         self.assertEqual(Client().req("GET", "/api/admin/selloffers")[0], 401)
         s, _, _, lst = a.admin("GET", "/api/admin/selloffers"); self.assertEqual(s, 200)
@@ -153,7 +155,7 @@ class TestDiscordShop(Base):
         data = json.loads(zipfile.ZipFile(io.BytesIO(raw)).read("data.json"))
         self.assertEqual(len(data["tables"]["selloffers"]), 1)
         # rate limit: 6 per hour per IP (1 stored + 3 rejected above did not count after validation errors)
-        codes = [c.req("POST", "/api/sell-offers", ok)[0] for _ in range(8)]
+        codes = [c.admin("POST", "/api/sell-offers", ok)[0] for _ in range(8)]
         self.assertIn(429, codes)
 
 

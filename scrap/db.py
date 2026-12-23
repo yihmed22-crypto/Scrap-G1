@@ -171,6 +171,29 @@ CREATE TABLE IF NOT EXISTS selloffers(
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_selloffers_status ON selloffers(status, created_at);
+CREATE TABLE IF NOT EXISTS accounts(
+  id INTEGER PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  display TEXT NOT NULL DEFAULT '', discord TEXT NOT NULL DEFAULT '',
+  password_hash TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active',
+  failed_attempts INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0,
+  login_count INTEGER NOT NULL DEFAULT 0, last_login INTEGER NOT NULL DEFAULT 0, last_seen INTEGER NOT NULL DEFAULT 0,
+  last_ip TEXT NOT NULL DEFAULT '', admin_note TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS account_sessions(
+  token_hash TEXT PRIMARY KEY,
+  account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  csrf TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL,
+  ip TEXT NOT NULL DEFAULT '', ua TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_asess_acc ON account_sessions(account_id);
+CREATE TABLE IF NOT EXISTS login_log(
+  id INTEGER PRIMARY KEY, at INTEGER NOT NULL, kind TEXT NOT NULL, username TEXT NOT NULL DEFAULT '',
+  ip TEXT NOT NULL DEFAULT '', ua TEXT NOT NULL DEFAULT '', ok INTEGER NOT NULL DEFAULT 0, reason TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_login_log_user ON login_log(kind, username, id);
 CREATE TABLE IF NOT EXISTS visits_daily(
   day TEXT PRIMARY KEY, views INTEGER NOT NULL DEFAULT 0, uniques INTEGER NOT NULL DEFAULT 0
 );
@@ -188,6 +211,11 @@ def _migrate(c):
         return {r["name"] for r in c.execute(f"PRAGMA table_info({t})").fetchall()}
     if "role_id" not in cols("users"):
         c.execute("ALTER TABLE users ADD COLUMN role_id INTEGER")
+    for t in ("orders", "selloffers"):
+        if "account_id" not in cols(t):
+            c.execute(f"ALTER TABLE {t} ADD COLUMN account_id INTEGER")
+        if "account_name" not in cols(t):
+            c.execute(f"ALTER TABLE {t} ADD COLUMN account_name TEXT NOT NULL DEFAULT ''")
     if "publish_at" not in cols("news"):
         c.execute("ALTER TABLE news ADD COLUMN publish_at INTEGER NOT NULL DEFAULT 0")
 

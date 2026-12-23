@@ -221,7 +221,8 @@ def _submit(it, slug, lang):
     tag = (user.get("username") or "")[:50]
     try:
         o = cms.create_order("discord:" + uid, {"buyer": vals.get("ign", ""), "discord": tag, "note": vals.get("note", ""),
-                                                "product": slug, "qty": 1, "lang": lang})
+                                                "product": slug, "qty": 1, "lang": lang},
+                            acct={"account_id": None, "username": "discord:" + (tag or uid)[:40]})
     except ApiError as e:
         return _msg(T["limit"] if e.status == 429 else (T["gone"] if e.status == 404 else T["err"]))
     return _msg(T["ok"].format(id=o["id"]))

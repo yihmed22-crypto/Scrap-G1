@@ -297,3 +297,22 @@ textarea.input{resize:vertical;min-height:120px}
 .sell-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}
 .sell-chips li{display:inline-flex;gap:.6rem;align-items:center;padding:.4rem .8rem;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);font-size:.92rem}
 .sell-chips strong{color:var(--red-2);font-weight:700}
+
+/* visitor accounts */
+.account-btn{display:inline-flex;align-items:center;max-width:9.5rem;padding:.45rem .85rem;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.04);font-size:.9rem;font-weight:700;white-space:nowrap}
+.account-btn span{overflow:hidden;text-overflow:ellipsis}
+.account-btn:hover,.account-btn.is-in{border-color:var(--red);box-shadow:0 0 12px rgba(225,10,34,.35)}
+.auth-form{display:grid;gap:1rem;margin-top:1rem}
+.account-grid{display:grid;gap:1.2rem;max-width:720px}
+.need-login{display:grid;gap:1rem;justify-items:start;margin-top:1.5rem;max-width:640px}
+.my-list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.my-list li{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;justify-content:space-between;padding:.6rem .8rem;border:1px solid var(--line);border-radius:6px}
+.my-list small{color:var(--muted)}
+.form-error.is-ok{color:#8df0b0;background:rgba(40,200,110,.12);border-color:rgba(40,200,110,.4)}
+.pill{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.8rem;border:1px solid var(--line)}
+.pill.st-done{color:#8df0b0;border-color:rgba(40,200,110,.5)} .pill.st-new{color:#ffd37a;border-color:rgba(255,190,60,.5)} .pill.st-cancelled{color:#ff8b95;border-color:rgba(225,10,34,.5)}
+.account-btn{gap:.45rem}
+@media (max-width:760px){.account-btn{padding:.5rem;max-width:none}.account-btn span{display:none}}
+@media (max-width:420px){.flags-x:not(.flags-x-lg){width:36px;height:24px}.header-tools{gap:.4rem}.brand{gap:.45rem}.brand-word{letter-spacing:.14em}}
+@media (max-width:380px){.flags-x:not(.flags-x-lg){width:30px;height:20px}.brand-word{font-size:1.15rem}.brand-mark img{width:30px;height:30px}}
+@media (max-width:340px){.flags-x:not(.flags-x-lg){display:none}}

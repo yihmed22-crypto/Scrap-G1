@@ -2,7 +2,7 @@
 import { h, $, $$, icon, safeUrl, safeImg, reducedMotion, sleep } from './util.js';
 import * as api from './api.js';
 import { t, S, getLang, otherLang, setLang, initLang, onLangChange, applyStatic, errorText } from './i18n.js';
-import { match, notFound, shared, parseOrder, NAV_DEFAULT } from './views.js';
+import { match, notFound, shared, parseOrder, NAV_DEFAULT, loadAccount } from './views.js';
 import { createSmoke } from './smoke.js';
 
 /* Preview mode: an admin viewing UNPUBLISHED (draft) changes. Never counted as a visit. */
@@ -83,6 +83,16 @@ function renderAnnounce(st) {
   const url = safeUrl(S(st, 'announce_url'));
   bar.replaceChildren(url ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, text) : h('span', null, text));
 }
+
+function renderAccountLink() {
+  const a = $('#account-link');
+  if (!a) return;
+  const who = shared.account;
+  a.querySelector('span').textContent = who ? who.display : t('acc.menu');
+  a.classList.toggle('is-in', !!who);
+}
+window.addEventListener('scrap:account', () => { renderAccountLink(); });
+window.addEventListener('scrap:navigate', (e) => { if (typeof e.detail === 'string') navigate(e.detail); });
 
 function renderFooter() {
   const st = shared.settings;
@@ -223,6 +233,7 @@ $$('.lang-btn').forEach((b) => b.addEventListener('click', () => { if (b.dataset
 onLangChange(async () => {
   syncLangButtons();
   applyBranding();            // footer + site text follow the language
+  renderAccountLink();
   api.get; // (cache is language independent: the API returns both languages)
   await render(new URL(location.href), { animate: false, keepScroll: true });
 });
@@ -248,6 +259,8 @@ async function start() {
   if (PREVIEW) await refreshBoot();
   applyBranding();
   smoke.start();
+  if (!PREVIEW) await loadAccount();
+  renderAccountLink();
   await render(new URL(location.href), { animate: false });
   document.body.classList.add('is-ready');
   hit();

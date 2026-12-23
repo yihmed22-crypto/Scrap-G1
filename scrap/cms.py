@@ -9,7 +9,7 @@ import urllib.request
 import zipfile
 from datetime import datetime, timedelta, timezone
 
-from . import config, db, media, resources, security
+from . import accounts, config, db, media, resources, security
 from .resources import ApiError
 
 # ------------------------------------------------------------- permissions
@@ -195,6 +195,7 @@ def full_stats():
         "applications": c("SELECT COUNT(*) FROM applications"),
         "orders": c("SELECT COUNT(*) FROM orders"), "orders_new": by_status.get("new", 0),
         "selloffers_new": c("SELECT COUNT(*) FROM selloffers WHERE status='new'"),
+        **accounts.counts(),
         "orders_by_status": by_status,
         "revenue_done": c("SELECT COALESCE(SUM(price*qty),0) FROM orders WHERE status='done'"),
         "media": c("SELECT COUNT(*) FROM media"), "admins": c("SELECT COUNT(*) FROM users"),
@@ -214,7 +215,17 @@ def full_stats():
 
 
 # ------------------------------------------------------------------- orders
-def create_order(ip, data):
+def login_required():
+    return resources.get_settings().get("login_required", {"en": "1"}).get("en", "1") != "0"
+
+
+def _need_account(acct):
+    if acct is None and login_required():
+        raise ApiError(401, "login_required")
+
+
+def create_order(ip, data, acct=None):
+    _need_account(acct)
     if not resources.get_settings().get("orders_enabled", {"en": "1"}).get("en", "1") in ("1", ""):
         raise ApiError(403, "orders_disabled")
     f = resources.F
@@ -234,15 +245,17 @@ def create_order(ip, data):
         raise ApiError(429, "too_many_requests")
     lang = data.get("lang") if data.get("lang") in config.LANGS else config.DEFAULT_LANG
     oid = db.execute(
-        "INSERT INTO orders(product_id,product_name_ar,product_name_en,price,qty,buyer,discord,note,lang,created_at) "
-        "VALUES(?,?,?,?,?,?,?,?,?,?)",
-        (prod["id"], prod["name_ar"], prod["name_en"], prod["price"], qty, buyer, discord, note, lang, int(time.time())))
+        "INSERT INTO orders(product_id,product_name_ar,product_name_en,price,qty,buyer,discord,note,lang,created_at,account_id,account_name) "
+        "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+        (prod["id"], prod["name_ar"], prod["name_en"], prod["price"], qty, buyer, discord, note, lang, int(time.time()),
+         acct["account_id"] if acct else None, acct["username"] if acct else ""))
     order = db.one("SELECT * FROM orders WHERE id=?", (oid,))
     notify_discord(order)
     return order
 
 
-def create_sell_offer(ip, data):
+def create_sell_offer(ip, data, acct=None):
+    _need_account(acct)
     f = resources.F
     seller = f("text", True, 60).clean("seller", data.get("seller"))
     if len(seller) < 2:
@@ -258,8 +271,9 @@ def create_sell_offer(ip, data):
         raise ApiError(429, "too_many_requests")
     lang = data.get("lang") if data.get("lang") in config.LANGS else config.DEFAULT_LANG
     oid = db.execute(
-        "INSERT INTO selloffers(item,qty,price,seller,discord,note,lang,created_at) VALUES(?,?,?,?,?,?,?,?)",
-        (item, qty, price, seller, discord, note, lang, int(time.time())))
+        "INSERT INTO selloffers(item,qty,price,seller,discord,note,lang,created_at,account_id,account_name) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        (item, qty, price, seller, discord, note, lang, int(time.time()),
+         acct["account_id"] if acct else None, acct["username"] if acct else ""))
     offer = db.one("SELECT * FROM selloffers WHERE id=?", (oid,))
     notify_sell_offer(offer)
     return offer
@@ -418,7 +432,7 @@ def notify_application(app):
 
 # ------------------------------------------------------------ backup/restore
 BACKUP_TABLES = ["roles", "settings", "categories", "products", "buylist", "news", "members", "pages", "applications",
-                 "orders", "selloffers", "media", "visits_daily", "page_hits", "private_settings"]
+                 "accounts", "orders", "selloffers", "media", "visits_daily", "page_hits", "private_settings"]
 MAX_RESTORE = 60 * 1024 * 1024
 SAFE_FILE = re.compile(r"^[A-Za-z0-9_.-]{1,120}$")
 
@@ -464,7 +478,7 @@ def restore_backup(raw, session):
     (bdir / f"pre-restore-{int(time.time())}.zip").write_bytes(make_backup())
     for old in sorted(bdir.glob("pre-restore-*.zip"))[:-5]:
         old.unlink(missing_ok=True)
-    order = ["private_settings", "page_hits", "visits_daily", "media", "selloffers", "orders", "applications", "pages", "members",
+    order = ["private_settings", "page_hits", "visits_daily", "media", "selloffers", "orders", "accounts", "applications", "pages", "members",
              "news", "products", "buylist", "categories", "settings", "roles"]
     c = db.conn()
     try:

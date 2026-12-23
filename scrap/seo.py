@@ -14,7 +14,9 @@ STATIC_PAGES = {
     "/shop": {"ar": "المتجر", "en": "Armory Shop"},
     "/sell": {"ar": "نشتري منكم", "en": "We Buy"},
     "/join": {"ar": "انضم إلينا", "en": "Join Us"},
+    "/account": {"ar": "حسابي", "en": "My account"},
 }
+NOINDEX_PAGES = {"/account"}
 NOT_FOUND = {"ar": "الصفحة غير موجودة", "en": "Page not found"}
 DEFAULT_DESC = {
     "ar": "SCRAP عصابة ألعاب إلكترونية: أخبار، أعضاء، ومتجر لعناصر وأسلحة افتراضية خيالية.",
@@ -101,6 +103,8 @@ def render_shell(path: str, lang: str):
 
     if kind in STATIC_PAGES:
         page = STATIC_PAGES[kind][lang]
+        if kind in NOINDEX_PAGES:
+            robots = "noindex,nofollow"
         title = f"{brand} | {_setting(settings, 'site_tagline', lang) or page}" if kind == "/" else f"{page} | {brand}"
         desc = site_desc
         if kind == "/":
@@ -191,7 +195,7 @@ def _iso(ts):
 
 
 def sitemap_xml() -> str:
-    entries = [(p, None) for p in STATIC_PAGES]
+    entries = [(p, None) for p in STATIC_PAGES if p not in NOINDEX_PAGES]
     for r in db.query("SELECT slug, updated_at FROM pages WHERE published=1 ORDER BY id"):
         entries.append((f"/p/{r['slug']}", r["updated_at"]))
     for r in db.query("SELECT id, updated_at FROM news WHERE published=1 AND publish_at<=? ORDER BY id", (int(time.time()),)):

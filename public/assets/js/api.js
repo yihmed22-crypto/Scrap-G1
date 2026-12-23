@@ -9,6 +9,9 @@ export class ApiError extends Error {
   }
 }
 
+/* anti-CSRF token of the signed-in visitor account (set by app.js) */
+export const session = { csrf: '' };
+
 const cache = new Map();
 const TTL = 20000;
 
@@ -17,7 +20,7 @@ async function request(method, url, body) {
   try {
     res = await fetch(url, {
       method,
-      headers: body !== undefined ? { 'Content-Type': 'application/json' } : {},
+      headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(session.csrf && method !== 'GET' ? { 'X-CSRF-Token': session.csrf } : {}) },
       body: body !== undefined ? JSON.stringify(body) : undefined,
       credentials: 'same-origin',
     });
@@ -40,3 +43,4 @@ export async function get(url, { fresh = false } = {}) {
 }
 
 export const post = (url, body) => request('POST', url, body ?? {});
+export const put = (url, body) => request('PUT', url, body ?? {});

@@ -3,7 +3,20 @@ import { h, icon, safeUrl, safeImg } from './util.js';
 import * as api from './api.js';
 import { t, L, S, getLang, fmtDate, fmtNum, errorText, addStrings } from './i18n.js';
 
-export const shared = { settings: {}, categories: [], menuPages: [] };
+export const shared = { settings: {}, categories: [], menuPages: [], account: null, loginRequired: true };
+
+/* visitor account state: the CSRF token travels with every mutating request */
+export function setAccount(acc) {
+  shared.account = acc || null;
+  api.session.csrf = acc ? acc.csrf : '';
+  window.dispatchEvent(new CustomEvent('scrap:account'));
+}
+export async function loadAccount() {
+  try { const r = await api.get('/api/account/me', { fresh: true }); shared.loginRequired = r.login_required !== false; setAccount(r.account); } catch (e) { /* offline: stay signed out */ }
+}
+const goto = (href) => window.dispatchEvent(new CustomEvent('scrap:navigate', { detail: href }));
+const loginGate = () => h('div', { class: 'panel need-login' }, h('p', null, t('acc.need')),
+  link('/account?next=' + encodeURIComponent(location.pathname), { class: 'btn btn-primary btn-lg' }, h('span', null, t('acc.needBtn'))));
 
 addStrings({
   ar: { 'order.title': 'اطلب هذا العنصر', 'order.buyer': 'اسمك في اللعبة', 'order.discord': 'حساب ديسكورد', 'order.qty': 'الكمية', 'order.note': 'ملاحظة (اختياري)',
@@ -11,6 +24,14 @@ addStrings({
     'err.orders_disabled': 'الطلبات متوقفة حاليًا.', 'page.back': 'الرئيسية',
     'sell.title': 'نشتري منكم', 'sell.intro': 'هذي المواد اللي نشتريها منكم. الأسعار مكتوبة تحت كل عنصر.', 'sell.empty': 'ما في قائمة شراء حاليًا.',
     'sell.price': 'نشتريه بـ', 'sell.cta': 'تواصل معنا على ديسكورد للبيع',
+    'acc.title': 'حسابي', 'acc.login': 'تسجيل الدخول', 'acc.register': 'حساب جديد', 'acc.username': 'اسم المستخدم (حروف إنجليزي وأرقام)', 'acc.password': 'كلمة السر',
+    'acc.display': 'الاسم الظاهر', 'acc.discord': 'حساب ديسكورد', 'acc.loginBtn': 'دخول', 'acc.registerBtn': 'أنشئ حسابي', 'acc.busy': 'لحظة…',
+    'acc.hint': 'كلمة السر 8 أحرف على الأقل وفيها حروف وأرقام.', 'acc.hello': 'أهلًا', 'acc.logout': 'تسجيل الخروج', 'acc.profile': 'بياناتي', 'acc.save': 'حفظ',
+    'acc.saved': 'انحفظ.', 'acc.pw': 'تغيير كلمة السر', 'acc.pwCur': 'كلمة السر الحالية', 'acc.pwNew': 'كلمة السر الجديدة', 'acc.pwDone': 'تغيّرت كلمة السر.',
+    'acc.orders': 'طلباتي', 'acc.offers': 'عروض البيع تبعي', 'acc.none': 'ما في شي لسا.', 'acc.need': 'لازم تسجّل دخول عشان تكمل.', 'acc.needBtn': 'سجّل دخول أو أنشئ حساب',
+    'acc.menu': 'دخول', 'st.new': 'جديد', 'st.processing': 'قيد المعالجة', 'st.done': 'تم', 'st.cancelled': 'ملغي',
+    'err.login_required': 'لازم تسجّل دخول أولًا.', 'err.username_taken': 'اسم المستخدم مأخوذ، جرّب غيره.', 'err.invalid_username': 'اسم المستخدم: 3 إلى 24 حرف إنجليزي أو رقم أو _',
+    'err.account_disabled': 'حسابك موقوف. تواصل معنا على ديسكورد.', 'err.weak_account_password': 'كلمة السر ضعيفة: 8 أحرف على الأقل وفيها حروف وأرقام.',
     'shop.sellTitle': 'بدك تبيعنا؟', 'shop.sellText': 'نشتري منكم هالمواد. دخّل ديسكورد وكلّمنا وبنتفق على السعر.', 'shop.sellAll': 'شوف القائمة كاملة',
     'sf.title': 'بدك تبيعنا؟ عبّي هالنموذج', 'sf.item': 'شو بدك تبيع', 'sf.qty': 'الكمية', 'sf.price': 'السعر اللي بدك ياه', 'sf.seller': 'اسمك في اللعبة',
     'sf.discord': 'حساب ديسكورد', 'sf.note': 'ملاحظة (اختياري)', 'sf.submit': 'أرسل عرض البيع', 'sf.sending': 'جارٍ الإرسال…',
@@ -20,6 +41,14 @@ addStrings({
     'err.orders_disabled': 'Orders are currently paused.', 'page.back': 'Home',
     'sell.title': 'We Buy', 'sell.intro': 'These are the items we buy from you. The price is under each item.', 'sell.empty': 'No buy list right now.',
     'sell.price': 'We pay', 'sell.cta': 'Contact us on Discord to sell',
+    'acc.title': 'My account', 'acc.login': 'Log in', 'acc.register': 'New account', 'acc.username': 'Username (letters, numbers)', 'acc.password': 'Password',
+    'acc.display': 'Display name', 'acc.discord': 'Discord handle', 'acc.loginBtn': 'Log in', 'acc.registerBtn': 'Create my account', 'acc.busy': 'One moment…',
+    'acc.hint': 'At least 8 characters with letters and numbers.', 'acc.hello': 'Hello', 'acc.logout': 'Log out', 'acc.profile': 'My details', 'acc.save': 'Save',
+    'acc.saved': 'Saved.', 'acc.pw': 'Change password', 'acc.pwCur': 'Current password', 'acc.pwNew': 'New password', 'acc.pwDone': 'Password changed.',
+    'acc.orders': 'My orders', 'acc.offers': 'My sell offers', 'acc.none': 'Nothing yet.', 'acc.need': 'You need to log in to continue.', 'acc.needBtn': 'Log in or create an account',
+    'acc.menu': 'Log in', 'st.new': 'New', 'st.processing': 'Processing', 'st.done': 'Done', 'st.cancelled': 'Cancelled',
+    'err.login_required': 'Please log in first.', 'err.username_taken': 'That username is taken.', 'err.invalid_username': 'Username: 3-24 letters, numbers or _',
+    'err.account_disabled': 'Your account is suspended. Contact us on Discord.', 'err.weak_account_password': 'Weak password: at least 8 characters with letters and numbers.',
     'shop.sellTitle': 'Want to sell to us?', 'shop.sellText': 'We buy these items. Join our Discord and we will agree on the price.', 'shop.sellAll': 'See the full list',
     'sf.title': 'Want to sell? Fill in this form', 'sf.item': 'What do you want to sell', 'sf.qty': 'Quantity', 'sf.price': 'Your asking price', 'sf.seller': 'Your in-game name',
     'sf.discord': 'Discord handle', 'sf.note': 'Note (optional)', 'sf.submit': 'Send sell offer', 'sf.sending': 'Sending…',
@@ -324,6 +353,83 @@ async function sellPromo() {
       link('/sell', { class: 'btn btn-ghost' }, h('span', null, t('shop.sellAll'))))));
 }
 
+/* -------------------------------------------------------------------- account */
+async function account({ url }) {
+  const next = url.searchParams.get('next') || '';
+  const st = (x) => h('span', { class: 'pill st-' + x }, t('st.' + x));
+  const field = (id, label, input) => h('div', { class: 'field' }, h('label', { for: id }, label), input);
+  const msg = () => h('p', { class: 'form-error', role: 'alert', hidden: true });
+  const show = (el, text, ok) => { el.textContent = text; el.hidden = false; el.classList.toggle('is-ok', !!ok); };
+
+  if (!shared.account) {
+    const mk = (kind) => {
+      const err = msg(), reg = kind === 'register';
+      const btn = h('button', { class: 'btn btn-primary btn-lg', type: 'submit' }, h('span', null, t(reg ? 'acc.registerBtn' : 'acc.loginBtn')));
+      const form = h('form', { class: 'panel auth-form', novalidate: true, hidden: reg },
+        field(kind + '-u', t('acc.username'), h('input', { class: 'input', id: kind + '-u', name: 'username', required: true, maxlength: 24, autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', dir: 'ltr' })),
+        reg ? field('r-d', t('acc.display'), h('input', { class: 'input', id: 'r-d', name: 'display', maxlength: 40, autocomplete: 'nickname' })) : null,
+        reg ? field('r-dc', t('acc.discord'), h('input', { class: 'input', id: 'r-dc', name: 'discord', maxlength: 60, autocomplete: 'off' })) : null,
+        field(kind + '-p', t('acc.password'), h('input', { class: 'input', id: kind + '-p', name: 'password', type: 'password', required: true, maxlength: 200, autocomplete: reg ? 'new-password' : 'current-password', dir: 'ltr' })),
+        reg ? h('p', { class: 'fineprint' }, t('acc.hint')) : null,
+        h('div', { class: 'hp', 'aria-hidden': 'true' }, h('label', null, 'Website', h('input', { name: 'website', tabindex: '-1', autocomplete: 'off' }))),
+        err, btn);
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const d = Object.fromEntries(new FormData(form));
+        if (!d.username || !d.password) { show(err, t('err.required_field')); return; }
+        err.hidden = true; btn.disabled = true; btn.firstChild.textContent = t('acc.busy');
+        try {
+          const r = await api.post('/api/account/' + kind, d);
+          setAccount(r.account);
+          goto(next.startsWith('/') && !next.startsWith('//') ? next : '/account');
+        } catch (ex) { show(err, errorText(ex)); btn.disabled = false; btn.firstChild.textContent = t(reg ? 'acc.registerBtn' : 'acc.loginBtn'); }
+      });
+      return form;
+    };
+    const fLogin = mk('login'), fReg = mk('register');
+    const tabs = h('div', { class: 'chips', role: 'tablist' });
+    const pick = (reg) => { fLogin.hidden = reg; fReg.hidden = !reg; tabs.querySelectorAll('.chip').forEach((b, i) => { b.classList.toggle('is-active', (i === 1) === reg); b.setAttribute('aria-selected', String((i === 1) === reg)); }); };
+    tabs.append(h('button', { class: 'chip is-active', type: 'button', role: 'tab', 'aria-selected': 'true', onclick: () => pick(false) }, h('span', null, t('acc.login'))),
+      h('button', { class: 'chip', type: 'button', role: 'tab', 'aria-selected': 'false', onclick: () => pick(true) }, h('span', null, t('acc.register'))));
+    return { title: t('acc.title'), node: h('div', null, pageHead(t('acc.title'), next ? t('acc.need') : ''),
+      h('section', { class: 'container section-tight' }, h('div', { style: 'max-width:520px' }, tabs, fLogin, fReg))) };
+  }
+
+  const a = shared.account;
+  let mine = { orders: [], offers: [] };
+  try { mine = await api.get('/api/account/mine', { fresh: true }); } catch (e) { /* shown empty */ }
+  const perr = msg(), pok = msg(), wok = msg(), werr = msg();
+  const prof = h('form', { class: 'panel', novalidate: true },
+    h('h2', { class: 'box-title' }, t('acc.profile')),
+    field('a-d', t('acc.display'), h('input', { class: 'input', id: 'a-d', name: 'display', maxlength: 40, value: a.display })),
+    field('a-dc', t('acc.discord'), h('input', { class: 'input', id: 'a-dc', name: 'discord', maxlength: 60, value: a.discord })),
+    h('div', { class: 'cta-row' }, h('button', { class: 'btn btn-primary', type: 'submit' }, h('span', null, t('acc.save')))), perr, pok);
+  prof.addEventListener('submit', async (e) => {
+    e.preventDefault(); perr.hidden = pok.hidden = true;
+    try { const r = await api.put('/api/account/profile', Object.fromEntries(new FormData(prof))); setAccount({ ...shared.account, ...r.account }); show(pok, t('acc.saved'), true); }
+    catch (ex) { show(perr, errorText(ex)); }
+  });
+  const pw = h('form', { class: 'panel', novalidate: true },
+    h('h2', { class: 'box-title' }, t('acc.pw')),
+    field('pw-c', t('acc.pwCur'), h('input', { class: 'input', id: 'pw-c', name: 'current', type: 'password', maxlength: 200, autocomplete: 'current-password', dir: 'ltr' })),
+    field('pw-n', t('acc.pwNew'), h('input', { class: 'input', id: 'pw-n', name: 'password', type: 'password', maxlength: 200, autocomplete: 'new-password', dir: 'ltr' })),
+    h('p', { class: 'fineprint' }, t('acc.hint')),
+    h('div', { class: 'cta-row' }, h('button', { class: 'btn btn-ghost', type: 'submit' }, h('span', null, t('acc.pw')))), werr, wok);
+  pw.addEventListener('submit', async (e) => {
+    e.preventDefault(); werr.hidden = wok.hidden = true;
+    try { await api.put('/api/account/password', Object.fromEntries(new FormData(pw))); pw.reset(); show(wok, t('acc.pwDone'), true); }
+    catch (ex) { show(werr, errorText(ex)); }
+  });
+  const list = (rows, name) => rows.length ? h('ul', { class: 'my-list' }, rows.map((r) => h('li', null,
+    h('span', null, `#${r.id} · ${name(r)}`), h('small', null, fmtDate(r.created_at)), st(r.status)))) : h('p', { class: 'muted' }, t('acc.none'));
+  const out = h('button', { class: 'btn btn-ghost', type: 'button', onclick: async () => { try { await api.post('/api/account/logout', {}); } catch (e) { /* cookie cleared anyway */ } setAccount(null); goto('/account'); } }, h('span', null, t('acc.logout')));
+  return { title: t('acc.title'), node: h('div', null, pageHead(`${t('acc.hello')} ${a.display}`, '@' + a.username),
+    h('section', { class: 'container section-tight account-grid' }, prof, pw,
+      h('div', { class: 'panel' }, h('h2', { class: 'box-title' }, t('acc.orders')), list(mine.orders, (r) => `${getLang() === 'ar' ? (r.product_name_ar || r.product_name_en) : (r.product_name_en || r.product_name_ar)} × ${r.qty}`)),
+      h('div', { class: 'panel' }, h('h2', { class: 'box-title' }, t('acc.offers')), list(mine.offers, (r) => `${r.item} × ${r.qty}`)),
+      h('div', { class: 'cta-row' }, out))) };
+}
+
 /* -------------------------------------------------------------------- sell (we buy) */
 async function sell() {
   const st = shared.settings;
@@ -348,8 +454,8 @@ async function sell() {
     h('datalist', { id: 'sf-names' }, names.map((n) => h('option', { value: n }))),
     f('sf-qty', t('sf.qty'), h('input', { class: 'input', id: 'sf-qty', name: 'qty', type: 'number', min: 1, max: 9999, value: 1 })),
     f('sf-price', t('sf.price') + (cur() ? ' (' + cur() + ')' : ''), h('input', { class: 'input', id: 'sf-price', name: 'price', type: 'number', min: 0, max: 100000000, value: 0, inputmode: 'numeric' })),
-    f('sf-seller', t('sf.seller'), h('input', { class: 'input', id: 'sf-seller', name: 'seller', required: true, minlength: 2, maxlength: 60, autocomplete: 'nickname' })),
-    f('sf-dc', t('sf.discord'), h('input', { class: 'input', id: 'sf-dc', name: 'discord', maxlength: 60, autocomplete: 'off' })),
+    f('sf-seller', t('sf.seller'), h('input', { class: 'input', id: 'sf-seller', name: 'seller', required: true, minlength: 2, maxlength: 60, autocomplete: 'nickname', value: shared.account ? shared.account.display : '' })),
+    f('sf-dc', t('sf.discord'), h('input', { class: 'input', id: 'sf-dc', name: 'discord', maxlength: 60, autocomplete: 'off', value: shared.account ? shared.account.discord : '' })),
     f('sf-note', t('sf.note'), h('textarea', { class: 'input', id: 'sf-note', name: 'note', rows: 3, maxlength: 500 })),
     h('div', { class: 'hp', 'aria-hidden': 'true' }, h('label', null, 'Website', h('input', { name: 'website', tabindex: '-1', autocomplete: 'off' }))),
     err, btn);
@@ -367,20 +473,21 @@ async function sell() {
   return { title: t('sell.title'), desc: S(st, 'sell_intro') || t('sell.intro'),
     node: h('div', null, pageHead(S(st, 'nav_sell') || t('sell.title'), S(st, 'sell_intro') || t('sell.intro')),
       h('section', { class: 'container section-tight' }, grid,
-        h('div', { style: 'margin-top:2rem;max-width:640px' }, form),
+        h('div', { style: 'margin-top:2rem;max-width:640px' }, shared.loginRequired && !shared.account ? loginGate() : form),
         dc ? h('div', { class: 'cta-row', style: 'margin-top:1.5rem' }, h('a', { class: 'btn btn-primary btn-lg', href: dc, target: '_blank', rel: 'noopener noreferrer' }, h('span', null, t('sell.cta')))) : null)) };
 }
 
 function orderBlock(p) {
   const st = shared.settings;
+  if (shared.loginRequired && !shared.account) return loginGate();
   if (S(st, 'orders_enabled') === '0') return h('div', { class: 'cta-row' }, link('/join', { class: 'btn btn-primary btn-lg' }, h('span', null, t('product.get')), icon('arrow', 'arrow')));
   const err = h('p', { class: 'form-error', role: 'alert', hidden: true });
   const btn = h('button', { class: 'btn btn-primary btn-lg', type: 'submit' }, h('span', null, t('order.submit')));
   const f = (id, label, input) => h('div', { class: 'field' }, h('label', { for: id }, label), input);
   const form = h('form', { class: 'order-panel panel', novalidate: true, hidden: true },
     h('h2', { class: 'box-title' }, t('order.title')),
-    f('o-buyer', t('order.buyer'), h('input', { class: 'input', id: 'o-buyer', name: 'buyer', required: true, minlength: 2, maxlength: 60, autocomplete: 'nickname' })),
-    f('o-dc', t('order.discord'), h('input', { class: 'input', id: 'o-dc', name: 'discord', maxlength: 60, autocomplete: 'off' })),
+    f('o-buyer', t('order.buyer'), h('input', { class: 'input', id: 'o-buyer', name: 'buyer', required: true, minlength: 2, maxlength: 60, autocomplete: 'nickname', value: shared.account ? shared.account.display : '' })),
+    f('o-dc', t('order.discord'), h('input', { class: 'input', id: 'o-dc', name: 'discord', maxlength: 60, autocomplete: 'off', value: shared.account ? shared.account.discord : '' })),
     f('o-qty', t('order.qty'), h('input', { class: 'input', id: 'o-qty', name: 'qty', type: 'number', min: 1, max: 99, value: 1 })),
     f('o-note', t('order.note'), h('textarea', { class: 'input', id: 'o-note', name: 'note', rows: 3, maxlength: 500 })),
     h('div', { class: 'hp', 'aria-hidden': 'true' }, h('label', null, 'Website', h('input', { name: 'website', tabindex: '-1', autocomplete: 'off' }))),
@@ -501,7 +608,7 @@ export function notFound() {
 /* ------------------------------------------------------------------ router */
 const ROUTES = [
   [/^\/$/, home, '/'], [/^\/news$/, newsList, '/news'], [/^\/news\/(\d+)$/, newsItem, '/news'],
-  [/^\/gang$/, gang, '/gang'], [/^\/shop$/, shop, '/shop'], [/^\/sell$/, sell, '/sell'], [/^\/shop\/([a-z0-9-]+)$/, product, '/shop'],
+  [/^\/gang$/, gang, '/gang'], [/^\/shop$/, shop, '/shop'], [/^\/sell$/, sell, '/sell'], [/^\/account$/, account, '/account'], [/^\/shop\/([a-z0-9-]+)$/, product, '/shop'],
   [/^\/join$/, join, '/join'], [/^\/p\/([a-z0-9-]+)$/, customPage, '/p'],
 ];
 
