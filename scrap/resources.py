@@ -302,10 +302,19 @@ BUYLIST = Resource(
     "sort_order ASC, id ASC", ("name_ar", "name_en"), ("created_at",),
 )
 
-ALL = (NEWS, MEMBERS, CATEGORIES, PRODUCTS, APPLICATIONS, PAGES, ORDERS, BUYLIST)
+SELLOFFERS = Resource(
+    "selloffers", "selloffers",
+    {
+        "status": F("enum", choices=("new", "processing", "done", "cancelled"), default="new"),
+        "admin_note": F("long", max=1000),
+    },
+    "created_at DESC", ("seller", "discord", "item"), (),
+)
+
+ALL = (NEWS, MEMBERS, CATEGORIES, PRODUCTS, APPLICATIONS, PAGES, ORDERS, BUYLIST, SELLOFFERS)
 BY_NAME = {r.name: r for r in ALL}
 # Applications are created only through the public form; admins can only change status / delete.
-READ_ONLY_CREATE = {"applications", "orders"}
+READ_ONLY_CREATE = {"applications", "orders", "selloffers"}
 
 
 # ------------------------------------------------------------------ settings

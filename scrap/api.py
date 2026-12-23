@@ -337,6 +337,15 @@ def order_create(req):
     return {"ok": True, "id": o["id"]}
 
 
+@route("POST", "/api/sell-offers")
+def sell_offer_create(req):
+    data = req.json()
+    if str(data.get("website", "")).strip():
+        return {"ok": True}
+    o = cms.create_sell_offer(req.ip, data)
+    return {"ok": True, "id": o["id"]}
+
+
 @route("POST", "/api/discord/interactions")
 def discord_interactions(req):
     from . import discord_bot
@@ -565,7 +574,7 @@ def media_delete(req, id):
 
 # ------------------------------------------------- admin: generic resources
 RES_PERM = {"news": "news", "members": "members", "categories": "products", "products": "products",
-            "applications": "applications", "pages": "pages", "orders": "orders", "buylist": "products"}
+            "applications": "applications", "pages": "pages", "orders": "orders", "buylist": "products", "selloffers": "orders"}
 
 
 def _register_resource(res):

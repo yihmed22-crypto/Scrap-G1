@@ -194,6 +194,7 @@ def full_stats():
         "applications_new": c("SELECT COUNT(*) FROM applications WHERE status='new'"),
         "applications": c("SELECT COUNT(*) FROM applications"),
         "orders": c("SELECT COUNT(*) FROM orders"), "orders_new": by_status.get("new", 0),
+        "selloffers_new": c("SELECT COUNT(*) FROM selloffers WHERE status='new'"),
         "orders_by_status": by_status,
         "revenue_done": c("SELECT COALESCE(SUM(price*qty),0) FROM orders WHERE status='done'"),
         "media": c("SELECT COUNT(*) FROM media"), "admins": c("SELECT COUNT(*) FROM users"),
@@ -239,6 +240,29 @@ def create_order(ip, data):
     order = db.one("SELECT * FROM orders WHERE id=?", (oid,))
     notify_discord(order)
     return order
+
+
+def create_sell_offer(ip, data):
+    f = resources.F
+    seller = f("text", True, 60).clean("seller", data.get("seller"))
+    if len(seller) < 2:
+        raise ApiError(400, "required_field", field="seller")
+    item = f("text", True, 100).clean("item", data.get("item"))
+    if len(item) < 2:
+        raise ApiError(400, "required_field", field="item")
+    discord = f("text", False, 60).clean("discord", data.get("discord"))
+    note = f("long", False, 500).clean("note", data.get("note"))
+    qty = f("int", False, lo=1, hi=9999, default=1).clean("qty", data.get("qty") or 1)
+    price = f("int", False, lo=0, hi=100_000_000, default=0).clean("price", data.get("price") or 0)
+    if not security.limiter.hit("selloffer:" + ip, 6, 3600):
+        raise ApiError(429, "too_many_requests")
+    lang = data.get("lang") if data.get("lang") in config.LANGS else config.DEFAULT_LANG
+    oid = db.execute(
+        "INSERT INTO selloffers(item,qty,price,seller,discord,note,lang,created_at) VALUES(?,?,?,?,?,?,?,?)",
+        (item, qty, price, seller, discord, note, lang, int(time.time())))
+    offer = db.one("SELECT * FROM selloffers WHERE id=?", (oid,))
+    notify_sell_offer(offer)
+    return offer
 
 
 # ------------------------------------------------------------------ discord
@@ -374,6 +398,17 @@ def notify_discord(order, wait=False):
         threading.Thread(target=_send_and_record, args=(content, mention), daemon=True).start()
 
 
+def notify_sell_offer(o):
+    if not private_get("discord_webhook") or private_get("discord_notify_orders", "1") != "1":
+        return
+    cur = currency("ar")
+    text = (f"💰 **عرض بيع جديد #{o['id']}**\nالمادة: {o['item']} × {o['qty']}\n"
+            f"السعر اللي بده ياه: {o['price']} {cur}\nالبايع: {o['seller']}\nديسكورد: {o['discord'] or '—'}\n{o['note']}").rstrip()
+    mention = private_get("discord_mention")
+    text = ((f"<@&{mention}> " if mention else "") + text)[:1900]
+    threading.Thread(target=_send_and_record, args=(text, mention), daemon=True).start()
+
+
 def notify_application(app):
     if not private_get("discord_webhook") or private_get("discord_notify_applications") != "1":
         return
@@ -383,7 +418,7 @@ def notify_application(app):
 
 # ------------------------------------------------------------ backup/restore
 BACKUP_TABLES = ["roles", "settings", "categories", "products", "buylist", "news", "members", "pages", "applications",
-                 "orders", "media", "visits_daily", "page_hits", "private_settings"]
+                 "orders", "selloffers", "media", "visits_daily", "page_hits", "private_settings"]
 MAX_RESTORE = 60 * 1024 * 1024
 SAFE_FILE = re.compile(r"^[A-Za-z0-9_.-]{1,120}$")
 
@@ -429,7 +464,7 @@ def restore_backup(raw, session):
     (bdir / f"pre-restore-{int(time.time())}.zip").write_bytes(make_backup())
     for old in sorted(bdir.glob("pre-restore-*.zip"))[:-5]:
         old.unlink(missing_ok=True)
-    order = ["private_settings", "page_hits", "visits_daily", "media", "orders", "applications", "pages", "members",
+    order = ["private_settings", "page_hits", "visits_daily", "media", "selloffers", "orders", "applications", "pages", "members",
              "news", "products", "buylist", "categories", "settings", "roles"]
     c = db.conn()
     try:

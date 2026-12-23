@@ -128,6 +128,34 @@ class TestDiscordShop(Base):
         s, _, _, js = self.call({"type": 2, "data": {"name": "shop"}})
         self.assertIn("عملة SCRAP", js["data"]["embeds"][0]["description"])             # empty -> default
 
+    def test_07_sell_offers(self):
+        a = self.admin_c
+        c = Client()
+        ok = {"item": "نحاس", "qty": 5, "price": 900, "seller": "Abu Test", "discord": "abu#1", "note": "جاهز"}
+        s, _, _, r = c.req("POST", "/api/sell-offers", ok)
+        self.assertEqual(s, 200, r); self.assertTrue(r["ok"])
+        # validation + honeypot (silently accepted, nothing stored)
+        self.assertEqual(c.req("POST", "/api/sell-offers", {**ok, "seller": "x"})[0], 400)
+        self.assertEqual(c.req("POST", "/api/sell-offers", {**ok, "item": ""})[0], 400)
+        self.assertEqual(c.req("POST", "/api/sell-offers", {**ok, "price": -5})[0], 400)
+        s, _, _, hp = c.req("POST", "/api/sell-offers", {**ok, "website": "bot"}); self.assertEqual(s, 200)
+        # admin only, no create from admin, status can change
+        self.assertEqual(Client().req("GET", "/api/admin/selloffers")[0], 401)
+        s, _, _, lst = a.admin("GET", "/api/admin/selloffers"); self.assertEqual(s, 200)
+        items = lst["items"]; self.assertEqual(len(items), 1); self.assertEqual(items[0]["status"], "new")
+        self.assertIn(a.admin("POST", "/api/admin/selloffers", ok)[0], (400, 403, 404, 405))
+        s, _, _, u = a.admin("PUT", f"/api/admin/selloffers/{items[0]['id']}", {"status": "done", "admin_note": "اشتريناه"})
+        self.assertEqual(s, 200, u)
+        self.assertEqual(a.admin("GET", "/api/admin/stats")[3]["selloffers_new"], 0)
+        # backup carries it
+        import io, zipfile
+        s, _, raw, _ = a.admin("GET", "/api/admin/backup")
+        data = json.loads(zipfile.ZipFile(io.BytesIO(raw)).read("data.json"))
+        self.assertEqual(len(data["tables"]["selloffers"]), 1)
+        # rate limit: 6 per hour per IP (1 stored + 3 rejected above did not count after validation errors)
+        codes = [c.req("POST", "/api/sell-offers", ok)[0] for _ in range(8)]
+        self.assertIn(429, codes)
+
 
 if __name__ == "__main__":
     unittest.main()

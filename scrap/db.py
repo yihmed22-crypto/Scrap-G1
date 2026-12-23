@@ -161,6 +161,16 @@ CREATE TABLE IF NOT EXISTS orders(
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status, created_at);
+CREATE TABLE IF NOT EXISTS selloffers(
+  id INTEGER PRIMARY KEY,
+  item TEXT NOT NULL, qty INTEGER NOT NULL DEFAULT 1, price INTEGER NOT NULL DEFAULT 0,
+  seller TEXT NOT NULL, discord TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'new',
+  admin_note TEXT NOT NULL DEFAULT '',
+  lang TEXT NOT NULL DEFAULT 'ar',
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_selloffers_status ON selloffers(status, created_at);
 CREATE TABLE IF NOT EXISTS visits_daily(
   day TEXT PRIMARY KEY, views INTEGER NOT NULL DEFAULT 0, uniques INTEGER NOT NULL DEFAULT 0
 );

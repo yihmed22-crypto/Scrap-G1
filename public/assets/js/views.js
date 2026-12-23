@@ -11,13 +11,19 @@ addStrings({
     'err.orders_disabled': 'الطلبات متوقفة حاليًا.', 'page.back': 'الرئيسية',
     'sell.title': 'نشتري منكم', 'sell.intro': 'هذي المواد اللي نشتريها منكم. الأسعار مكتوبة تحت كل عنصر.', 'sell.empty': 'ما في قائمة شراء حاليًا.',
     'sell.price': 'نشتريه بـ', 'sell.cta': 'تواصل معنا على ديسكورد للبيع',
-    'shop.sellTitle': 'بدك تبيعنا؟', 'shop.sellText': 'نشتري منكم هالمواد. دخّل ديسكورد وكلّمنا وبنتفق على السعر.', 'shop.sellAll': 'شوف القائمة كاملة' },
+    'shop.sellTitle': 'بدك تبيعنا؟', 'shop.sellText': 'نشتري منكم هالمواد. دخّل ديسكورد وكلّمنا وبنتفق على السعر.', 'shop.sellAll': 'شوف القائمة كاملة',
+    'sf.title': 'بدك تبيعنا؟ عبّي هالنموذج', 'sf.item': 'شو بدك تبيع', 'sf.qty': 'الكمية', 'sf.price': 'السعر اللي بدك ياه', 'sf.seller': 'اسمك في اللعبة',
+    'sf.discord': 'حساب ديسكورد', 'sf.note': 'ملاحظة (اختياري)', 'sf.submit': 'أرسل عرض البيع', 'sf.sending': 'جارٍ الإرسال…',
+    'sf.success': 'وصل عرضك! بنراجعه وبنتواصل معك على ديسكورد.' },
   en: { 'order.title': 'Order this item', 'order.buyer': 'Your in-game name', 'order.discord': 'Discord handle', 'order.qty': 'Quantity', 'order.note': 'Note (optional)',
     'order.submit': 'Send order', 'order.sending': 'Sending…', 'order.success': "Order received! We'll open a Discord ticket and contact you.", 'product.order': 'Order now',
     'err.orders_disabled': 'Orders are currently paused.', 'page.back': 'Home',
     'sell.title': 'We Buy', 'sell.intro': 'These are the items we buy from you. The price is under each item.', 'sell.empty': 'No buy list right now.',
     'sell.price': 'We pay', 'sell.cta': 'Contact us on Discord to sell',
-    'shop.sellTitle': 'Want to sell to us?', 'shop.sellText': 'We buy these items. Join our Discord and we will agree on the price.', 'shop.sellAll': 'See the full list' },
+    'shop.sellTitle': 'Want to sell to us?', 'shop.sellText': 'We buy these items. Join our Discord and we will agree on the price.', 'shop.sellAll': 'See the full list',
+    'sf.title': 'Want to sell? Fill in this form', 'sf.item': 'What do you want to sell', 'sf.qty': 'Quantity', 'sf.price': 'Your asking price', 'sf.seller': 'Your in-game name',
+    'sf.discord': 'Discord handle', 'sf.note': 'Note (optional)', 'sf.submit': 'Send sell offer', 'sf.sending': 'Sending…',
+    'sf.success': 'Offer received! We will review it and contact you on Discord.' },
 });
 export const SECTION_DEFAULT = ['hero', 'about', 'crew', 'news', 'shop', 'cta'];
 export const NAV_DEFAULT = ['home', 'news', 'gang', 'shop', 'sell', 'join'];
@@ -332,10 +338,37 @@ async function sell() {
         h('div', { class: 'price' }, icon('coin'), h('strong', null, fmtNum(b.price)), h('small', null, cur()))))) : [h('p', { class: 'empty' }, t('sell.empty'))]));
   } catch (e) { grid.replaceChildren(retryBox(() => route())); }
   const dc = safeUrl(S(st, 'url_discord'));
+  const names = [...new Set(Array.from(grid.querySelectorAll('.card-title'), (n) => n.textContent))];
+  const err = h('p', { class: 'form-error', role: 'alert', hidden: true });
+  const btn = h('button', { class: 'btn btn-primary btn-lg', type: 'submit' }, h('span', null, t('sf.submit')));
+  const f = (id, label, input) => h('div', { class: 'field' }, h('label', { for: id }, label), input);
+  const form = h('form', { class: 'order-panel panel', novalidate: true },
+    h('h2', { class: 'box-title' }, t('sf.title')),
+    f('sf-item', t('sf.item'), h('input', { class: 'input', id: 'sf-item', name: 'item', required: true, minlength: 2, maxlength: 100, list: 'sf-names', autocomplete: 'off' })),
+    h('datalist', { id: 'sf-names' }, names.map((n) => h('option', { value: n }))),
+    f('sf-qty', t('sf.qty'), h('input', { class: 'input', id: 'sf-qty', name: 'qty', type: 'number', min: 1, max: 9999, value: 1 })),
+    f('sf-price', t('sf.price') + (cur() ? ' (' + cur() + ')' : ''), h('input', { class: 'input', id: 'sf-price', name: 'price', type: 'number', min: 0, max: 100000000, value: 0, inputmode: 'numeric' })),
+    f('sf-seller', t('sf.seller'), h('input', { class: 'input', id: 'sf-seller', name: 'seller', required: true, minlength: 2, maxlength: 60, autocomplete: 'nickname' })),
+    f('sf-dc', t('sf.discord'), h('input', { class: 'input', id: 'sf-dc', name: 'discord', maxlength: 60, autocomplete: 'off' })),
+    f('sf-note', t('sf.note'), h('textarea', { class: 'input', id: 'sf-note', name: 'note', rows: 3, maxlength: 500 })),
+    h('div', { class: 'hp', 'aria-hidden': 'true' }, h('label', null, 'Website', h('input', { name: 'website', tabindex: '-1', autocomplete: 'off' }))),
+    err, btn);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form));
+    if (!d.item || d.item.trim().length < 2) { err.textContent = t('err.required_field'); err.hidden = false; form.item.focus(); return; }
+    if (!d.seller || d.seller.trim().length < 2) { err.textContent = t('err.required_field'); err.hidden = false; form.seller.focus(); return; }
+    err.hidden = true; btn.disabled = true; btn.firstChild.textContent = t('sf.sending');
+    try {
+      await api.post('/api/sell-offers', { ...d, lang: getLang() });
+      form.replaceWith(h('div', { class: 'panel success', role: 'status' }, icon('check'), h('p', null, t('sf.success'))));
+    } catch (ex) { err.textContent = errorText(ex); err.hidden = false; btn.disabled = false; btn.firstChild.textContent = t('sf.submit'); }
+  });
   return { title: t('sell.title'), desc: S(st, 'sell_intro') || t('sell.intro'),
     node: h('div', null, pageHead(S(st, 'nav_sell') || t('sell.title'), S(st, 'sell_intro') || t('sell.intro')),
       h('section', { class: 'container section-tight' }, grid,
-        dc ? h('div', { class: 'cta-row' }, h('a', { class: 'btn btn-primary btn-lg', href: dc, target: '_blank', rel: 'noopener noreferrer' }, h('span', null, t('sell.cta')))) : null)) };
+        h('div', { style: 'margin-top:2rem;max-width:640px' }, form),
+        dc ? h('div', { class: 'cta-row', style: 'margin-top:1.5rem' }, h('a', { class: 'btn btn-primary btn-lg', href: dc, target: '_blank', rel: 'noopener noreferrer' }, h('span', null, t('sell.cta')))) : null)) };
 }
 
 function orderBlock(p) {

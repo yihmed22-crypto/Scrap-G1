@@ -7,7 +7,8 @@ const A = {
   'a.login': ['تسجيل دخول المسؤول', 'Admin sign in'], 'a.username': ['اسم المستخدم', 'Username'], 'a.password': ['كلمة المرور', 'Password'],
   'a.signin': ['دخول', 'Sign in'], 'a.signout': ['تسجيل الخروج', 'Sign out'], 'a.viewsite': ['عرض الموقع', 'View site'],
   'a.dashboard': ['لوحة المعلومات', 'Dashboard'], 'a.news': ['الأخبار', 'News'], 'a.members': ['أعضاء العصابة', 'Members'],
-  'a.products': ['المنتجات', 'Products'], 'a.categories': ['التصنيفات', 'Categories'], 'a.applications': ['طلبات الانضمام', 'Applications'],
+  'a.products': ['المنتجات', 'Products'], 'a.buylist': ['قائمة الشراء', 'Buy list'], 'a.selloffers': ['عروض البيع', 'Sell offers'],
+  'a.seller': ['البايع', 'Seller'], 'a.item': ['المادة', 'Item'], 'a.askPrice': ['السعر المطلوب', 'Asking price'], 'a.categories': ['التصنيفات', 'Categories'], 'a.applications': ['طلبات الانضمام', 'Applications'],
   'a.media': ['الصور والوسائط', 'Media'], 'a.settings': ['إعدادات الموقع', 'Site settings'], 'a.users': ['المسؤولون', 'Admins'],
   'a.account': ['حسابي', 'My account'], 'a.add': ['إضافة', 'Add'], 'a.edit': ['تعديل', 'Edit'], 'a.delete': ['حذف', 'Delete'],
   'a.save': ['حفظ', 'Save'], 'a.saving': ['جارٍ الحفظ…', 'Saving…'], 'a.cancel': ['إلغاء', 'Cancel'], 'a.close': ['إغلاق', 'Close'],
@@ -151,7 +152,7 @@ const langMini = () => h('div', { class: 'lang-mini', style: { justifySelf: 'cen
 
 /* -------------------------------------------------------------------- shell */
 /* [page, required permission | 'owner' | null] */
-const NAV = [['dashboard'], ['news', 'news'], ['pages', 'pages'], ['members', 'members'], ['products', 'products'], ['buylist', 'products'], ['categories', 'products'], ['orders', 'orders'], ['applications', 'applications'],
+const NAV = [['dashboard'], ['news', 'news'], ['pages', 'pages'], ['members', 'members'], ['products', 'products'], ['buylist', 'products'], ['categories', 'products'], ['orders', 'orders'], ['selloffers', 'orders'], ['applications', 'applications'],
   ['media', 'media'], ['design', 'design'], ['settings', 'settings'], ['discord', 'discord'], ['roles', 'owner'], ['users', 'owner'], ['audit', 'audit'], ['backup', 'backup'], ['account']];
 const allowed = (r) => !r || (r === 'owner' ? me.role === 'owner' : (me.perms || []).includes(r));
 let pending = [];
@@ -160,7 +161,7 @@ let counts = {};
 function shell(page, body) {
   const links = NAV.filter(([, r]) => allowed(r)).map(([k]) =>
     h('a', { href: '#/' + k, class: page === k ? 'is-active' : '', onclick: () => $('.shell') && $('.shell').classList.remove('nav-open') },
-      h('span', null, t('a.' + k)), k === 'applications' && counts.applications_new ? h('span', { class: 'badge' }, counts.applications_new) : k === 'orders' && counts.orders_new ? h('span', { class: 'badge' }, counts.orders_new) : null));
+      h('span', null, t('a.' + k)), k === 'applications' && counts.applications_new ? h('span', { class: 'badge' }, counts.applications_new) : k === 'orders' && counts.orders_new ? h('span', { class: 'badge' }, counts.orders_new) : k === 'selloffers' && counts.selloffers_new ? h('span', { class: 'badge' }, counts.selloffers_new) : null));
   const sh = h('div', { class: 'shell' },
     h('aside', { class: 'side' }, h('div', { class: 'logo' }, h('img', { src: '/assets/art/logo.svg', alt: '' }), h('b', null, 'SCRAP')), links, h('div', { class: 'spacer' }),
       h('a', { href: '/', target: '_blank', rel: 'noopener' }, t('a.viewsite')),
@@ -392,6 +393,17 @@ const PAGES = {
     fields: () => [{ type: 'ro', k: 'product_name_en', label: 'a.product' }, { type: 'ro', k: 'buyer', label: 'a.buyer' }, { type: 'ro', k: 'discord', label: 'a.discord' }, { type: 'ro', k: 'note', label: 'a.note' },
       F.select('status', 'a.status', () => ['new', 'processing', 'done', 'cancelled'].map((x) => [x, t('st.' + x)])),
       F.text('ticket_url', 'a.ticket', { max: 300, dir: 'ltr', full: true }), F.long('admin_note', 'a.adminNote', { max: 1000, rows: 3 })],
+  }),
+  selloffers: () => crudPage({
+    name: 'selloffers', noCreate: true,
+    columns: [{ label: '#', render: (r) => r.id }, { label: 'a.item', cls: 'title-cell', render: (r) => [r.item, h('span', { class: 'sub' }, `× ${r.qty}`)] },
+      { label: 'a.seller', render: (r) => [r.seller, r.discord ? h('span', { class: 'sub' }, r.discord) : null] }, { label: 'a.askPrice', render: (r) => fmtNum(r.price) },
+      { label: 'a.date', render: (r) => fmtDate(r.created_at) },
+      { label: 'a.status', render: (r) => h('span', { class: 'pill ' + ({ new: 'warn', processing: '', done: 'ok', cancelled: 'bad' }[r.status]) }, t('st.' + r.status)) }],
+    fields: () => [{ type: 'ro', k: 'item', label: 'a.item' }, { type: 'ro', k: 'qty', label: 'a.qty' }, { type: 'ro', k: 'price', label: 'a.askPrice' }, { type: 'ro', k: 'seller', label: 'a.seller' },
+      { type: 'ro', k: 'discord', label: 'a.discord' }, { type: 'ro', k: 'note', label: 'a.note' },
+      F.select('status', 'a.status', () => ['new', 'processing', 'done', 'cancelled'].map((x) => [x, t('st.' + x)])),
+      F.long('admin_note', 'a.adminNote', { max: 1000, rows: 3 })],
   }),
   members: () => crudPage({
     name: 'members', defaults: { active: 1, sort_order: 0 },
