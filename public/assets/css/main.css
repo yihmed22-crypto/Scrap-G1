@@ -317,3 +317,21 @@ textarea.input{resize:vertical;min-height:120px}
 @media (max-width:380px){.flags-x:not(.flags-x-lg){width:30px;height:20px}.brand-word{font-size:1.15rem}.brand-mark img{width:30px;height:30px}}
 @media (max-width:340px){.flags-x:not(.flags-x-lg){display:none}}
 .captcha{min-height:0;display:flex;justify-content:flex-start}
+
+/* music player */
+.music{position:fixed;inset-block-end:16px;inset-inline-end:16px;z-index:120;display:flex;flex-direction:column;align-items:flex-end;gap:.5rem}
+.mus-toggle{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(10,10,14,.88);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 18px rgba(0,0,0,.55);transition:border-color .2s,box-shadow .2s}
+.mus-toggle:hover,.mus-toggle:focus-visible{border-color:var(--red);box-shadow:0 0 0 3px rgba(228,18,43,.25),0 4px 18px rgba(0,0,0,.55);outline:0}
+.music.is-playing .mus-toggle{border-color:var(--red);color:var(--red);animation:musPulse 2.2s ease-in-out infinite}
+@keyframes musPulse{50%{box-shadow:0 0 0 6px rgba(228,18,43,.18),0 4px 18px rgba(0,0,0,.55)}}
+@media (prefers-reduced-motion:reduce){.music.is-playing .mus-toggle{animation:none}}
+.mus-ico{width:22px;height:22px}
+.mus-panel{background:rgba(10,10,14,.94);border:1px solid var(--line);border-radius:14px;padding:.7rem .8rem;min-width:220px;max-width:calc(100vw - 32px);box-shadow:0 10px 30px rgba(0,0,0,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.mus-panel[hidden]{display:none}
+.mus-title{display:block;font-size:.8rem;color:var(--muted,#9a9aa6);margin-block-end:.5rem;font-weight:700}
+.mus-row{display:flex;align-items:center;gap:.5rem}
+.mus-btn{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--line);background:#16161d;color:#fff;display:grid;place-items:center;cursor:pointer}
+.mus-btn:hover,.mus-btn:focus-visible{border-color:var(--red);outline:0}
+.mus-play{background:var(--red);border-color:var(--red)}
+.mus-range{flex:1;min-width:0;accent-color:var(--red);height:28px}
+@media (max-width:760px){.music{inset-block-end:12px;inset-inline-end:12px}.mus-toggle{width:42px;height:42px}}

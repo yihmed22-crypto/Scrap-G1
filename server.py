@@ -53,7 +53,7 @@ def route_request(req):
     if method not in ("GET", "HEAD"):
         return 405, [("Allow", "GET, HEAD"), ("Content-Type", "text/plain")], b"Method Not Allowed"
 
-    hdrs = {"If-None-Match": req.header("If-None-Match"), "Accept-Encoding": req.header("Accept-Encoding")}
+    hdrs = {"If-None-Match": req.header("If-None-Match"), "Accept-Encoding": req.header("Accept-Encoding"), "Range": req.header("Range")}
 
     if path.startswith("/assets/"):
         res = static.serve(config.PUBLIC_DIR, path, hdrs)
