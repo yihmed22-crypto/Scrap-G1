@@ -20,7 +20,7 @@ _gz_cache = {}
 def _cache_control(ext, immutable):
     if immutable:
         return "public, max-age=2592000, immutable"
-    if ext in (".css", ".js", ".mjs", ".html"):
+    if ext in (".css", ".js", ".mjs", ".html", ".mp3"):
         return "no-cache"
     return "public, max-age=604800"
 

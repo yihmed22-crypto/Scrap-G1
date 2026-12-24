@@ -4,7 +4,7 @@ import { h } from './util.js';
 import { t, onLangChange } from './i18n.js';
 
 const KEY = 'scrap_music';
-const SRC = '/assets/audio/theme.mp3';
+const SRC = '/assets/audio/theme.mp3?v=3'; /* bump v when the track changes (bypasses old browser caches) */
 const NS = 'http://www.w3.org/2000/svg';
 
 function svg(paths) {
