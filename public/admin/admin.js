@@ -567,7 +567,7 @@ function settingsBuilder(cur, groups, onChange) {
         const i = h('input', { class: 'input', type: 'number', min: arg1, max: arg2, value: plainVal(k) || 1200, style: { maxWidth: '160px' }, oninput: fire });
         getters[k] = () => i.value; grid.append(h('div', { class: 'field' }, h('label', null, label), i));
       } else if (kind === 'bool') {
-        const c = h('input', { type: 'checkbox', checked: (k === 'orders_enabled' || k === 'login_required') ? plainVal(k) !== '0' : plainVal(k) === '1', onchange: fire });
+        const c = h('input', { type: 'checkbox', checked: (k === 'orders_enabled' || k === 'login_required' || k === 'music_on') ? plainVal(k) !== '0' : plainVal(k) === '1', onchange: fire });
         getters[k] = () => c.checked; grid.append(h('label', { class: 'check' }, c, h('span', null, label)));
       } else if (kind === 'order') {
         const keys = arg1.split(','), pre = arg2; let list = [];

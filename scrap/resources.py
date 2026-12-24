@@ -375,7 +375,7 @@ SETTINGS = {
     # shop orders
     "orders_enabled": (PLAIN, F("bool", default=1)),
     "login_required": (PLAIN, F("bool", default=1)),
-    "music_on": (PLAIN, F("bool", default=0)),
+    "music_on": (PLAIN, F("bool", default=1)),
     "shop_confirm_text": (LANG, F("long", max=400)),
     "currency": (LANG, F("text", max=30)),
     "shop_soon": (PLAIN, F("bool", default=0)),

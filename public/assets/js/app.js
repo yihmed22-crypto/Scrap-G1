@@ -264,7 +264,7 @@ async function start() {
   renderAccountLink();
   await render(new URL(location.href), { animate: false });
   document.body.classList.add('is-ready');
-  if (S(shared.settings, 'music_on') === '1') initMusic();
+  if (S(shared.settings, 'music_on') !== '0') initMusic();
   hit();
   refreshBoot().then(() => { applyBranding(); });
   if (PREVIEW) {
