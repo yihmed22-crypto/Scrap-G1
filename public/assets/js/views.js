@@ -51,6 +51,7 @@ addStrings({
     'acc.menu': 'دخول', 'st.new': 'جديد', 'st.processing': 'قيد المعالجة', 'st.done': 'تم', 'st.cancelled': 'ملغي',
     'err.login_required': 'لازم تسجّل دخول أولًا.', 'err.username_taken': 'اسم المستخدم مأخوذ، جرّب غيره.', 'err.invalid_username': 'اسم المستخدم: 3 إلى 24 حرف إنجليزي أو رقم أو _',
     'err.account_disabled': 'حسابك موقوف. تواصل معنا على ديسكورد.', 'err.captcha_required': 'أكّد إنك مش روبوت أولًا.', 'err.captcha_failed': 'فشل التحقق، جرّب مرة ثانية.', 'err.weak_account_password': 'كلمة السر ضعيفة: 8 أحرف على الأقل وفيها حروف وأرقام.',
+    'guar.title': 'ضمان المتجر', 'guar.text': 'هدول ناس اشتروا من المتجر وتم التسليم. شاهد المقطع بنفسك.', 'guar.watch': 'شاهد المقطع', 'guar.close': 'إغلاق', 'guar.buyer': 'المشتري',
     'shop.sellTitle': 'بدك تبيعنا؟', 'shop.sellText': 'نشتري منكم هالمواد. دخّل ديسكورد وكلّمنا وبنتفق على السعر.', 'shop.sellAll': 'شوف القائمة كاملة',
     'sf.title': 'بدك تبيعنا؟ عبّي هالنموذج', 'sf.item': 'شو بدك تبيع', 'sf.qty': 'الكمية', 'sf.price': 'السعر اللي بدك ياه', 'sf.seller': 'اسمك في اللعبة',
     'sf.discord': 'حساب ديسكورد', 'sf.note': 'ملاحظة (اختياري)', 'sf.submit': 'أرسل عرض البيع', 'sf.sending': 'جارٍ الإرسال…',
@@ -68,6 +69,7 @@ addStrings({
     'acc.menu': 'Log in', 'st.new': 'New', 'st.processing': 'Processing', 'st.done': 'Done', 'st.cancelled': 'Cancelled',
     'err.login_required': 'Please log in first.', 'err.username_taken': 'That username is taken.', 'err.invalid_username': 'Username: 3-24 letters, numbers or _',
     'err.account_disabled': 'Your account is suspended. Contact us on Discord.', 'err.captcha_required': 'Please confirm you are not a robot first.', 'err.captcha_failed': 'Verification failed, try again.', 'err.weak_account_password': 'Weak password: at least 8 characters with letters and numbers.',
+    'guar.title': 'Shop guarantee', 'guar.text': 'Real buyers who got their order. Watch the clip yourself.', 'guar.watch': 'Watch clip', 'guar.close': 'Close', 'guar.buyer': 'Buyer',
     'shop.sellTitle': 'Want to sell to us?', 'shop.sellText': 'We buy these items. Join our Discord and we will agree on the price.', 'shop.sellAll': 'See the full list',
     'sf.title': 'Want to sell? Fill in this form', 'sf.item': 'What do you want to sell', 'sf.qty': 'Quantity', 'sf.price': 'Your asking price', 'sf.seller': 'Your in-game name',
     'sf.discord': 'Discord handle', 'sf.note': 'Note (optional)', 'sf.submit': 'Send sell offer', 'sf.sending': 'Sending…',
@@ -349,11 +351,45 @@ async function shop({ url }) {
 
   await refresh();
   const sellBox = await sellPromo();
+  const guarBox = await guaranteeBox();
   return { title: t('shop.title'), desc: S(st, 'shop_intro'),
     node: h('div', null, pageHead(t('shop.title'), S(st, 'shop_intro')),
       h('section', { class: 'container section-tight' }, toolbar, chips,
         h('div', { class: 'shop-meta' }, count, h('p', { class: 'fineprint' }, t('shop.notice'))), grid),
-      sellBox) };
+      guarBox, sellBox) };
+}
+
+/* guarantee wall: real buyers with a proof clip (admin-managed) */
+function openClip(url, title) {
+  const media = embedFor(url);
+  if (!media) { const u = safeUrl(url); if (u) window.open(u, '_blank', 'noopener'); return; }
+  const prev = document.activeElement;
+  const close = () => { veil.remove(); document.removeEventListener('keydown', onKey); document.body.classList.remove('no-scroll'); if (prev && prev.focus) prev.focus(); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  const btn = h('button', { class: 'clip-close', type: 'button', 'aria-label': t('guar.close'), onclick: close }, '×');
+  const veil = h('div', { class: 'clip-veil', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, onclick: (e) => { if (e.target === veil) close(); } },
+    h('div', { class: 'clip-box' }, btn, h('div', { class: 'clip-frame' }, media)));
+  document.body.append(veil); document.body.classList.add('no-scroll'); document.addEventListener('keydown', onKey); btn.focus();
+}
+
+async function guaranteeBox() {
+  const st = shared.settings;
+  let items = [];
+  try { items = (await api.get('/api/guarantees')).items || []; } catch (e) { items = []; }
+  if (!items.length) return null;
+  const card = (g) => {
+    const img = safeImg(g.image), has = !!(g.video_url && (embedFor(g.video_url) || safeUrl(g.video_url)));
+    const item = L(g, 'item'), note = L(g, 'note');
+    const thumb = h('div', { class: 'guar-thumb' + (img ? '' : ' no-img') }, img ? h('img', { src: img, alt: '', loading: 'lazy' }) : null,
+      has ? h('span', { class: 'guar-play', 'aria-hidden': 'true' }, '▶') : null);
+    const inner = [thumb, h('div', { class: 'guar-body' }, h('strong', { class: 'guar-buyer' }, g.buyer), item ? h('span', { class: 'guar-item' }, item) : null,
+      note ? h('p', { class: 'muted guar-note' }, note) : null, has ? h('span', { class: 'guar-watch' }, t('guar.watch')) : null)];
+    return has ? h('button', { class: 'guar-card', type: 'button', onclick: () => openClip(g.video_url, g.buyer) }, inner) : h('div', { class: 'guar-card is-static' }, inner);
+  };
+  return h('section', { class: 'container section-tight', id: 'guarantee' }, h('div', { class: 'panel' },
+    h('h2', { class: 'box-title' }, S(st, 'guarantee_title') || t('guar.title')),
+    h('p', { class: 'muted' }, S(st, 'guarantee_text') || t('guar.text')),
+    h('div', { class: 'guar-grid' }, items.map(card))));
 }
 
 /* "sell to us" box at the bottom of the shop: the buy list + a Discord button */

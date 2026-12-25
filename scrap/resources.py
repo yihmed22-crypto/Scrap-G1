@@ -302,6 +302,19 @@ BUYLIST = Resource(
     "sort_order ASC, id ASC", ("name_ar", "name_en"), ("created_at",),
 )
 
+GUARANTEES = Resource(
+    "guarantees", "guarantees",
+    {
+        "buyer": F("text", True, 60),
+        "item_ar": F("text", max=100), "item_en": F("text", max=100),
+        "note_ar": F("long", max=500), "note_en": F("long", max=500),
+        "video_url": _Video("text", max=300),
+        "image": F("image", max=300),
+        "active": F("bool", default=1), "sort_order": F("int", lo=0, hi=9999),
+    },
+    "sort_order ASC, id DESC", ("buyer", "item_ar", "item_en"), ("created_at",),
+)
+
 SELLOFFERS = Resource(
     "selloffers", "selloffers",
     {
@@ -311,7 +324,7 @@ SELLOFFERS = Resource(
     "created_at DESC", ("seller", "discord", "item"), (),
 )
 
-ALL = (NEWS, MEMBERS, CATEGORIES, PRODUCTS, APPLICATIONS, PAGES, ORDERS, BUYLIST, SELLOFFERS)
+ALL = (NEWS, MEMBERS, CATEGORIES, PRODUCTS, APPLICATIONS, PAGES, ORDERS, BUYLIST, SELLOFFERS, GUARANTEES)
 BY_NAME = {r.name: r for r in ALL}
 # Applications are created only through the public form; admins can only change status / delete.
 READ_ONLY_CREATE = {"applications", "orders", "selloffers"}
@@ -366,6 +379,8 @@ SETTINGS = {
     "sell_intro": (LANG, F("long", max=400)),
     "sell_box_title": (LANG, F("text", max=80)),
     "sell_box_text": (LANG, F("long", max=300)),
+    "guarantee_title": (LANG, F("text", max=80)),
+    "guarantee_text": (LANG, F("long", max=300)),
     "nav_join": (LANG, F("text", max=30)),
     "btn_hero_join": (LANG, F("text", max=40)), "btn_hero_shop": (LANG, F("text", max=40)),
     "btn_discord": (LANG, F("text", max=40)), "btn_order": (LANG, F("text", max=40)),

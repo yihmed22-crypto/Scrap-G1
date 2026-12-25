@@ -158,6 +158,24 @@ class TestDiscordShop(Base):
         codes = [c.admin("POST", "/api/sell-offers", ok)[0] for _ in range(8)]
         self.assertIn(429, codes)
 
+    def test_08_guarantees(self):
+        a = self.admin_c
+        pub = lambda: Client().req("GET", "/api/guarantees")[3]["items"]
+        self.assertEqual(pub(), [])
+        ok = {"buyer": "Ahmad", "item_ar": "سيف", "item_en": "Blade", "video_url": "https://youtu.be/dQw4w9WgXcQ"}
+        s, _, _, r = a.admin("POST", "/api/admin/guarantees", ok)
+        self.assertIn(s, (200, 201))
+        s2, _, _, r2 = a.admin("POST", "/api/admin/guarantees", {"buyer": "Hidden", "active": 0})
+        self.assertIn(s2, (200, 201))
+        self.assertEqual([g["buyer"] for g in pub()], ["Ahmad"])                       # inactive stays hidden
+        self.assertEqual(a.admin("POST", "/api/admin/guarantees", {**ok, "video_url": "javascript:alert(1)"})[0], 400)
+        self.assertEqual(a.admin("POST", "/api/admin/guarantees", {"buyer": ""})[0], 400)
+        self.assertEqual(Client().req("GET", "/api/admin/guarantees")[0], 401)         # admin-only
+        self.assertEqual(Client().req("POST", "/api/admin/guarantees", ok)[0], 401)
+        self.assertEqual(a.admin("DELETE", f"/api/admin/guarantees/{r['id']}")[0], 200)
+        a.admin("DELETE", f"/api/admin/guarantees/{r2['id']}")
+        self.assertEqual(pub(), [])
+
 
 if __name__ == "__main__":
     unittest.main()

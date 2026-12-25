@@ -7,7 +7,7 @@ const A = {
   'a.login': ['تسجيل دخول المسؤول', 'Admin sign in'], 'a.username': ['اسم المستخدم', 'Username'], 'a.password': ['كلمة المرور', 'Password'],
   'a.signin': ['دخول', 'Sign in'], 'a.signout': ['تسجيل الخروج', 'Sign out'], 'a.viewsite': ['عرض الموقع', 'View site'],
   'a.dashboard': ['لوحة المعلومات', 'Dashboard'], 'a.news': ['الأخبار', 'News'], 'a.members': ['أعضاء العصابة', 'Members'],
-  'a.products': ['المنتجات', 'Products'], 'a.buylist': ['قائمة الشراء', 'Buy list'], 'a.selloffers': ['عروض البيع', 'Sell offers'],
+  'a.products': ['المنتجات', 'Products'], 'a.buylist': ['قائمة الشراء', 'Buy list'], 'a.guarantees': ['ضمان المتجر', 'Shop guarantee'], 'a.buyerName': ['اسم المشتري', 'Buyer name'], 'a.itemName': ['اسم المنتج', 'Item'], 'a.clip': ['رابط المقطع (يوتيوب أو فيميو)', 'Clip link (YouTube or Vimeo)'], 'a.proofImg': ['صورة الغلاف', 'Cover image'], 'a.selloffers': ['عروض البيع', 'Sell offers'],
   'a.accounts': ['المستخدمون', 'Users'], 'a.seclog': ['سجل الدخول والأمان', 'Login & security log'], 'a.account': ['الحساب', 'Account'],
   'a.accountsCount': ['عدد الحسابات', 'Accounts'], 'a.online': ['متصل الآن', 'Online now'], 'a.offline': ['غير متصل', 'Offline'], 'a.failed24': ['دخول فاشل (24 ساعة)', 'Failed logins (24h)'],
   'a.search': ['بحث...', 'Search...'], 'a.allStatuses': ['كل الحالات', 'All statuses'], 'as.active': ['فعّال', 'Active'], 'as.disabled': ['موقوف', 'Suspended'], 'as.banned': ['محظور', 'Banned'],
@@ -91,7 +91,7 @@ const A = {
   's.nav_sell': ['قائمة: نشتري منكم', 'Menu: We buy'], 's.sell_intro': ['مقدمة صفحة نشتري منكم', 'We-buy page intro'],
   's.currency': ['اسم العملة (يظهر جنب السعر). اكتب - لإخفائها', 'Currency name (next to prices). Type - to hide it'],
   's.shop_soon': ['وضع "سيتم افتتاح المتجر قريباً" (يخفي المنتجات)', 'Shop "opening soon" mode (hides products)'], 's.shop_soon_text': ['نص "افتتاح قريباً"', '"Opening soon" text'],
-  's.sell_box_title': ['عنوان قسم "بدك تبيعنا" بالمتجر', 'Shop "sell to us" box title'], 's.sell_box_text': ['نص قسم "بدك تبيعنا" بالمتجر', 'Shop "sell to us" box text'],
+  's.guarantee_title': ['عنوان قسم الضمان', 'Guarantee section title'], 's.guarantee_text': ['نص قسم الضمان', 'Guarantee section text'], 's.sell_box_title': ['عنوان قسم "بدك تبيعنا" بالمتجر', 'Shop "sell to us" box title'], 's.sell_box_text': ['نص قسم "بدك تبيعنا" بالمتجر', 'Shop "sell to us" box text'],
   's.shop_confirm_text': ['رسالة تأكيد الطلب للزائر', 'Order confirmation message'], 's.orders_enabled': ['تفعيل طلبات الشراء من الموقع', 'Enable orders on the site'],
   's.site_name': ['اسم الموقع', 'Site name'], 's.bg_color': ['لون الخلفية', 'Background colour'], 's.text_color': ['لون النص', 'Text colour'], 's.accent2_color': ['الأحمر الفاتح (التمرير)', 'Light accent (hover)'],
   's.font_ar': ['الخط العربي', 'Arabic font'], 's.font_en': ['الخط الإنجليزي', 'English font'], 's.content_width': ['عرض المحتوى (بكسل)', 'Content width (px)'],
@@ -167,7 +167,7 @@ const langMini = () => h('div', { class: 'lang-mini', style: { justifySelf: 'cen
 
 /* -------------------------------------------------------------------- shell */
 /* [page, required permission | 'owner' | null] */
-const NAV = [['dashboard'], ['news', 'news'], ['pages', 'pages'], ['members', 'members'], ['products', 'products'], ['buylist', 'products'], ['categories', 'products'], ['orders', 'orders'], ['selloffers', 'orders'], ['accounts', 'owner'], ['seclog', 'owner'], ['applications', 'applications'],
+const NAV = [['dashboard'], ['news', 'news'], ['pages', 'pages'], ['members', 'members'], ['products', 'products'], ['buylist', 'products'], ['guarantees', 'products'], ['categories', 'products'], ['orders', 'orders'], ['selloffers', 'orders'], ['accounts', 'owner'], ['seclog', 'owner'], ['applications', 'applications'],
   ['media', 'media'], ['design', 'design'], ['settings', 'settings'], ['discord', 'discord'], ['roles', 'owner'], ['users', 'owner'], ['audit', 'audit'], ['backup', 'backup'], ['account']];
 const allowed = (r) => !r || (r === 'owner' ? me.role === 'owner' : (me.perms || []).includes(r));
 let pending = [];
@@ -399,6 +399,15 @@ const PAGES = {
     fields: () => [F.pair('name', 'a.name', { sub: { type: 'text', required: true, max: 100 } }), F.pair('note', 'a.desc', { sub: { type: 'long', rows: 2, max: 500 } }),
       F.int('price', 'a.price', { hi: 100000000 }), F.int('sort_order', 'a.order', { hi: 9999 }), F.image('image'), F.bool('active', 'a.active')],
   }),
+  guarantees: () => crudPage({
+    name: 'guarantees', defaults: { active: 1, sort_order: 0 },
+    columns: [{ label: 'a.image', render: thumb }, { label: 'a.buyerName', cls: 'title-cell', render: (r) => r.buyer },
+      { label: 'a.itemName', render: (r) => nm(r, 'item') }, { label: 'a.clip', render: (r) => (r.video_url ? '▶' : '—') },
+      { label: 'a.status', render: (r) => h('span', { class: 'pill ' + (r.active ? 'ok' : 'warn') }, t(r.active ? 'a.published' : 'a.draft')) }],
+    fields: () => [F.text('buyer', 'a.buyerName', { required: true, max: 60 }), F.pair('item', 'a.itemName', { sub: { type: 'text', max: 100 } }),
+      F.pair('note', 'a.desc', { sub: { type: 'long', rows: 2, max: 500 } }), F.text('video_url', 'a.clip', { max: 300, dir: 'ltr', full: true }),
+      F.image('image'), F.int('sort_order', 'a.order', { hi: 9999 }), F.bool('active', 'a.active')],
+  }),
   orders: () => crudPage({
     name: 'orders', noCreate: true,
     columns: [{ label: '#', render: (r) => r.id }, { label: 'a.product', cls: 'title-cell', render: (r) => [nm(r, 'product_name'), h('span', { class: 'sub' }, `× ${r.qty}`)] },
@@ -519,7 +528,7 @@ const SET_GROUPS = [
     ['stat1_value', 'plain'], ['stat1_label', 'text'], ['stat2_value', 'plain'], ['stat2_label', 'text'], ['stat3_value', 'plain'], ['stat3_label', 'text']]],
   ['g.intro', [['gang_intro', 'long'], ['news_intro', 'long'], ['shop_intro', 'long'], ['sell_intro', 'long'], ['join_title', 'text'], ['join_text', 'long']]],
   ['g.labels', [['nav_home', 'text'], ['nav_news', 'text'], ['nav_gang', 'text'], ['nav_shop', 'text'], ['nav_sell', 'text'], ['nav_join', 'text'], ['btn_hero_join', 'text'], ['btn_hero_shop', 'text'], ['btn_discord', 'text'], ['btn_order', 'text']]],
-  ['g.shopcfg', [['currency', 'text'], ['shop_soon', 'bool'], ['shop_soon_text', 'long'], ['login_required', 'bool'], ['sell_box_title', 'text'], ['sell_box_text', 'long'], ['orders_enabled', 'bool'], ['shop_confirm_text', 'long']]],
+  ['g.shopcfg', [['currency', 'text'], ['shop_soon', 'bool'], ['shop_soon_text', 'long'], ['login_required', 'bool'], ['sell_box_title', 'text'], ['sell_box_text', 'long'], ['guarantee_title', 'text'], ['guarantee_text', 'long'], ['orders_enabled', 'bool'], ['shop_confirm_text', 'long']]],
   ['g.social', [['url_discord', 'url'], ['url_youtube', 'url'], ['url_x', 'url'], ['url_twitch', 'url']]],
   ['g.seo', [['site_tagline', 'text'], ['seo_description', 'long'], ['footer_text', 'long']]],
 ];

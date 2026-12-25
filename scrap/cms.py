@@ -432,7 +432,7 @@ def notify_application(app):
 
 # ------------------------------------------------------------ backup/restore
 SECRET_KEYS = ("discord_webhook", "turnstile_secret")
-BACKUP_TABLES = ["roles", "settings", "categories", "products", "buylist", "news", "members", "pages", "applications",
+BACKUP_TABLES = ["roles", "settings", "categories", "products", "buylist", "guarantees", "news", "members", "pages", "applications",
                  "accounts", "orders", "selloffers", "media", "visits_daily", "page_hits", "private_settings"]
 MAX_RESTORE = 60 * 1024 * 1024
 SAFE_FILE = re.compile(r"^[A-Za-z0-9_.-]{1,120}$")
@@ -480,7 +480,7 @@ def restore_backup(raw, session):
     for old in sorted(bdir.glob("pre-restore-*.zip"))[:-5]:
         old.unlink(missing_ok=True)
     order = ["private_settings", "page_hits", "visits_daily", "media", "selloffers", "orders", "accounts", "applications", "pages", "members",
-             "news", "products", "buylist", "categories", "settings", "roles"]
+             "news", "products", "guarantees", "buylist", "categories", "settings", "roles"]
     c = db.conn()
     try:
         with db.tx():

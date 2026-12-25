@@ -335,3 +335,23 @@ textarea.input{resize:vertical;min-height:120px}
 .mus-play{background:var(--red);border-color:var(--red)}
 .mus-range{flex:1;min-width:0;accent-color:var(--red);height:28px}
 @media (max-width:760px){.music{inset-block-end:12px;inset-inline-end:12px}.mus-toggle{width:42px;height:42px}}
+
+/* guarantee wall */
+.guar-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:1rem}
+.guar-card{display:flex;flex-direction:column;text-align:start;padding:0;background:#13131a;border:1px solid var(--line);border-radius:12px;overflow:hidden;color:inherit;font:inherit;cursor:pointer;transition:border-color .2s,transform .2s}
+.guar-card.is-static{cursor:default}
+button.guar-card:hover,button.guar-card:focus-visible{border-color:var(--red);transform:translateY(-2px);outline:0}
+.guar-thumb{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1c0a0e,#0d0d12);display:grid;place-items:center;overflow:hidden}
+.guar-thumb img{width:100%;height:100%;object-fit:cover}
+.guar-play{position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(228,18,43,.92);color:#fff;display:grid;place-items:center;font-size:1.2rem;box-shadow:0 4px 18px rgba(0,0,0,.6)}
+.guar-body{display:grid;gap:.25rem;padding:.8rem .9rem 1rem}
+.guar-buyer{font-size:1.05rem}
+.guar-item{color:var(--red);font-weight:700;font-size:.9rem}
+.guar-note{margin:.2rem 0 0;font-size:.9rem}
+.guar-watch{margin-top:.3rem;font-weight:700;font-size:.85rem}
+.clip-veil{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:1rem}
+.clip-box{position:relative;width:min(900px,100%)}
+.clip-frame{aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.clip-frame iframe,.clip-frame video{width:100%;height:100%;border:0;display:block}
+.clip-close{position:absolute;inset-block-start:-44px;inset-inline-end:0;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#16161d;color:#fff;font-size:1.5rem;line-height:1;cursor:pointer}
+.no-scroll{overflow:hidden}
