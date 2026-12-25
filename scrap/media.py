@@ -48,6 +48,34 @@ def save_upload(data: bytes, original: str):
     return {"url": f"/uploads/{name}", "filename": name, "original": original, "mime": mime, "size": len(data)}
 
 
+def sniff_video(data: bytes):
+    if data[4:8] == b"ftyp":
+        return "mp4", "video/mp4"
+    if data[:4] == b"\x1a\x45\xdf\xa3":
+        return "webm", "video/webm"
+    return None
+
+
+def save_video(data: bytes, original: str):
+    if not data:
+        raise ApiError(400, "empty_file")
+    if len(data) > config.MAX_VIDEO_BYTES:
+        raise ApiError(413, "video_too_large")
+    kind = sniff_video(data)
+    if not kind:
+        raise ApiError(415, "unsupported_video")
+    ext, mime = kind
+    config.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    name = f"{secrets.token_hex(10)}.{ext}"
+    fd = os.open(config.UPLOAD_DIR / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
+    original = re.sub(r"[^\w.\- \u0600-\u06FF]", "", original or "")[:80]
+    db.execute("INSERT INTO media(filename,original,mime,size,created_at) VALUES(?,?,?,?,?)",
+               (name, original, mime, len(data), int(time.time())))
+    return {"url": f"/uploads/{name}", "filename": name, "original": original, "mime": mime, "size": len(data)}
+
+
 def bundled_art():
     d = config.PUBLIC_DIR / "assets" / "art"
     if not d.is_dir():
@@ -60,7 +88,7 @@ def bundled_art():
 def usages(url: str):
     """Where an image URL is referenced (used to protect against deleting live images)."""
     found = []
-    for table, cols in (("news", ("image",)), ("members", ("image",)), ("products", ("image",)), ("pages", ("image",)), ("buylist", ("image",)), ("guarantees", ("image",))):
+    for table, cols in (("news", ("image",)), ("members", ("image",)), ("products", ("image",)), ("pages", ("image",)), ("buylist", ("image",)), ("guarantees", ("image", "video_url"))):
         for col in cols:
             n = db.scalar(f"SELECT COUNT(*) FROM {table} WHERE {col}=?", (url,))
             if n:

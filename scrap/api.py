@@ -698,7 +698,7 @@ def preview_boot(req):
 # ------------------------------------------------------------ admin: media
 @route("GET", "/api/admin/media", auth=True)
 def media_list(req):
-    rows = db.query("SELECT id,filename,original,mime,size,created_at FROM media ORDER BY created_at DESC")
+    rows = db.query("SELECT id,filename,original,mime,size,created_at FROM media WHERE mime LIKE 'image/%' ORDER BY created_at DESC")
     for r in rows:
         r["url"] = "/uploads/" + r["filename"]
     return {"items": rows, "bundled": media.bundled_art()}
@@ -708,6 +708,12 @@ def media_list(req):
 def media_upload(req):
     data = req.body(config.MAX_UPLOAD_BYTES + 1)
     return media.save_upload(data, req.query.get("name", ""))
+
+
+@route("POST", "/api/admin/media-video", auth=True, perm="products")
+def media_upload_video(req):
+    data = req.body(config.MAX_VIDEO_BYTES + 1)
+    return media.save_video(data, req.query.get("name", ""))
 
 
 @route("DELETE", "/api/admin/media/<id>", auth=True, perm="media")

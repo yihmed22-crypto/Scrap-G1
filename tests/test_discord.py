@@ -176,6 +176,24 @@ class TestDiscordShop(Base):
         a.admin("DELETE", f"/api/admin/guarantees/{r2['id']}")
         self.assertEqual(pub(), [])
 
+    def test_09_guarantee_video_upload(self):
+        a = self.admin_c
+        mp4 = b"\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom" + b"x" * 5000
+        s, _, _, up = a.admin("POST", "/api/admin/media-video?name=clip.mp4", raw=mp4)
+        self.assertEqual(s, 200); self.assertTrue(up["url"].startswith("/uploads/") and up["url"].endswith(".mp4"))
+        self.assertEqual(a.admin("POST", "/api/admin/media-video?name=x.mp4", raw=b"MZ\x90\x00 not a video")[0], 415)
+        self.assertEqual(a.admin("POST", "/api/admin/media-video?name=x.mp4", raw=b"")[0], 400)
+        self.assertEqual(Client().req("POST", "/api/admin/media-video", raw=mp4)[0], 401)
+        s, _, _, g = a.admin("POST", "/api/admin/guarantees", {"buyer": "Vid", "item_ar": "x", "video_url": up["url"]})
+        self.assertIn(s, (200, 201))
+        import http.client as hc
+        conn = hc.HTTPConnection("127.0.0.1", 8123, timeout=5)
+        conn.request("GET", up["url"], headers={"Range": "bytes=0-9"}); r = conn.getresponse(); data = r.read()
+        self.assertEqual(r.status, 206); self.assertEqual(len(data), 10); self.assertEqual(r.getheader("Content-Type"), "video/mp4")
+        names = [m["filename"] for m in a.admin("GET", "/api/admin/media")[3]["items"]]
+        self.assertNotIn(up["filename"], names)                                         # videos never show in the image library
+        a.admin("DELETE", f"/api/admin/guarantees/{g['id']}")
+
 
 if __name__ == "__main__":
     unittest.main()

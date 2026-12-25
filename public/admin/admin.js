@@ -7,7 +7,7 @@ const A = {
   'a.login': ['تسجيل دخول المسؤول', 'Admin sign in'], 'a.username': ['اسم المستخدم', 'Username'], 'a.password': ['كلمة المرور', 'Password'],
   'a.signin': ['دخول', 'Sign in'], 'a.signout': ['تسجيل الخروج', 'Sign out'], 'a.viewsite': ['عرض الموقع', 'View site'],
   'a.dashboard': ['لوحة المعلومات', 'Dashboard'], 'a.news': ['الأخبار', 'News'], 'a.members': ['أعضاء العصابة', 'Members'],
-  'a.products': ['المنتجات', 'Products'], 'a.buylist': ['قائمة الشراء', 'Buy list'], 'a.guarantees': ['ضمان المتجر', 'Shop guarantee'], 'a.buyerName': ['اسم المشتري', 'Buyer name'], 'a.itemName': ['اسم المنتج', 'Item'], 'a.clip': ['رابط المقطع (يوتيوب أو فيميو)', 'Clip link (YouTube or Vimeo)'], 'a.proofImg': ['صورة الغلاف', 'Cover image'], 'a.selloffers': ['عروض البيع', 'Sell offers'],
+  'a.products': ['المنتجات', 'Products'], 'a.buylist': ['قائمة الشراء', 'Buy list'], 'a.guarantees': ['ضمان المتجر', 'Shop guarantee'], 'a.buyerName': ['اسم المشتري', 'Buyer name'], 'a.itemName': ['الطلب (اسم المنتج)', 'Order (item)'], 'a.clip': ['فيديو الضمان', 'Guarantee video'], 'a.uploadVideo': ['رفع فيديو', 'Upload video'], 'a.videoUploaded': ['تم رفع الفيديو ✓', 'Video uploaded ✓'], 'a.videoHint': ['ارفع فيديو MP4 أو WEBM حتى 40 ميغابايت، أو الصق رابط يوتيوب أو فيميو.', 'Upload an MP4 or WEBM up to 40 MB, or paste a YouTube or Vimeo link.'], 'a.proofImg': ['صورة الغلاف', 'Cover image'], 'a.selloffers': ['عروض البيع', 'Sell offers'],
   'a.accounts': ['المستخدمون', 'Users'], 'a.seclog': ['سجل الدخول والأمان', 'Login & security log'], 'a.account': ['الحساب', 'Account'],
   'a.accountsCount': ['عدد الحسابات', 'Accounts'], 'a.online': ['متصل الآن', 'Online now'], 'a.offline': ['غير متصل', 'Offline'], 'a.failed24': ['دخول فاشل (24 ساعة)', 'Failed logins (24h)'],
   'a.search': ['بحث...', 'Search...'], 'a.allStatuses': ['كل الحالات', 'All statuses'], 'as.active': ['فعّال', 'Active'], 'as.disabled': ['موقوف', 'Suspended'], 'as.banned': ['محظور', 'Banned'],
@@ -259,7 +259,7 @@ function mediaPicker(onPick) {
 /* field: {k, type, label, required, opts, hint, max, lo, hi}; type 'pair' = k_ar + k_en */
 const F = {
   text: (k, label, o = {}) => ({ k, type: 'text', label, ...o }), long: (k, label, o = {}) => ({ k, type: 'long', label, ...o }),
-  pair: (k, label, o = {}) => ({ k, type: 'pair', label, ...o }), image: (k, label = 'a.image') => ({ k, type: 'image', label }),
+  pair: (k, label, o = {}) => ({ k, type: 'pair', label, ...o }), image: (k, label = 'a.image') => ({ k, type: 'image', label }), video: (k, label) => ({ k, type: 'video', label }),
   int: (k, label, o = {}) => ({ k, type: 'int', label, ...o }), bool: (k, label) => ({ k, type: 'bool', label }),
   select: (k, label, opts, o = {}) => ({ k, type: 'select', label, opts, ...o }),
 };
@@ -293,6 +293,28 @@ function imageField(f, value) {
   return { wrap, get: () => cur };
 }
 
+/* video field: upload an mp4/webm (max 40 MB) or paste a YouTube / Vimeo link */
+function videoField(f, value) {
+  let cur = value || '';
+  const msg = h('p', { class: 'msg-err', hidden: true }), state = h('p', { class: 'hint' });
+  const link = h('input', { class: 'input', type: 'text', dir: 'ltr', maxlength: 300, placeholder: 'https://youtu.be/…' });
+  const fileIn = h('input', { type: 'file', accept: 'video/mp4,video/webm', hidden: true });
+  const upBtn = h('button', { class: 'btn btn-sm', type: 'button', onclick: () => fileIn.click() }, t('a.uploadVideo'));
+  const clr = h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { cur = ''; draw(); } }, t('a.clear'));
+  const draw = () => { link.value = /^\/uploads\//.test(cur) ? '' : cur; state.textContent = /^\/uploads\//.test(cur) ? t('a.videoUploaded') : ''; clr.hidden = !cur; };
+  link.addEventListener('input', () => { cur = link.value.trim(); clr.hidden = !cur; });
+  fileIn.addEventListener('change', async () => {
+    const file = fileIn.files[0]; if (!file) return;
+    msg.hidden = true; upBtn.disabled = true; upBtn.textContent = t('a.uploading');
+    try { const r = await api('POST', '/api/admin/media-video?name=' + encodeURIComponent(file.name), file, true); cur = r.url; draw(); }
+    catch (e) { msg.textContent = errorText(e); msg.hidden = false; } finally { upBtn.disabled = false; upBtn.textContent = t('a.uploadVideo'); fileIn.value = ''; }
+  });
+  const wrap = h('div', { style: { display: 'grid', gap: '.5rem' } }, h('div', { style: { display: 'flex', gap: '.5rem', flexWrap: 'wrap' } }, upBtn, clr, fileIn),
+    state, link, h('small', { class: 'hint' }, t('a.videoHint')), msg);
+  draw();
+  return { wrap, get: () => cur };
+}
+
 function buildForm(fields, data) {
   const getters = {}, nodes = [];
   const wrapField = (label, node, hint) => h('div', { class: 'field' }, h('label', null, label), node, hint ? h('small', { class: 'hint' }, hint) : null);
@@ -312,6 +334,7 @@ function buildForm(fields, data) {
         h('div', { class: 'field' }, h('label', null, t(f.label), h('span', { class: 'tagl' }, 'EN')), ie.el)));
       continue;
     }
+    if (f.type === 'video') { flush(); const vf = videoField(f, data[f.k]); getters[f.k] = vf.get; nodes.push(h('div', { class: 'field' }, h('label', null, t(f.label)), vf.wrap)); continue; }
     if (f.type === 'image') { flush(); const im = imageField(f, data[f.k]); getters[f.k] = im.get; nodes.push(h('div', { class: 'field' }, h('label', null, t(f.label)), im.wrap)); continue; }
     const inp = inputFor(f, data[f.k]);
     getters[f.k] = () => inp.get(inp.el);
@@ -405,7 +428,7 @@ const PAGES = {
       { label: 'a.itemName', render: (r) => nm(r, 'item') }, { label: 'a.clip', render: (r) => (r.video_url ? '▶' : '—') },
       { label: 'a.status', render: (r) => h('span', { class: 'pill ' + (r.active ? 'ok' : 'warn') }, t(r.active ? 'a.published' : 'a.draft')) }],
     fields: () => [F.text('buyer', 'a.buyerName', { required: true, max: 60 }), F.pair('item', 'a.itemName', { sub: { type: 'text', max: 100 } }),
-      F.pair('note', 'a.desc', { sub: { type: 'long', rows: 2, max: 500 } }), F.text('video_url', 'a.clip', { max: 300, dir: 'ltr', full: true }),
+      F.pair('note', 'a.desc', { sub: { type: 'long', rows: 2, max: 500 } }), F.video('video_url', 'a.clip'),
       F.image('image'), F.int('sort_order', 'a.order', { hi: 9999 }), F.bool('active', 'a.active')],
   }),
   orders: () => crudPage({

@@ -11,7 +11,7 @@ TYPES = {
     ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
     ".webp": "image/webp", ".gif": "image/gif", ".ico": "image/x-icon", ".json": "application/json",
     ".webmanifest": "application/manifest+json", ".txt": "text/plain; charset=utf-8",
-    ".woff2": "font/woff2", ".mp3": "audio/mpeg",
+    ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".mp4": "video/mp4", ".webm": "video/webm",
 }
 COMPRESSIBLE = {".css", ".js", ".mjs", ".html", ".svg", ".json", ".webmanifest", ".txt"}
 _gz_cache = {}
@@ -46,7 +46,7 @@ def serve(root: Path, rel: str, req_headers, immutable=False):
         headers.append(("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox"))
     if req_headers.get("If-None-Match") == etag:
         return 304, headers, b""
-    if ext == ".mp3":  # audio needs byte ranges (Safari, seeking, looping)
+    if ext in (".mp3", ".mp4", ".webm"):  # audio/video need byte ranges (Safari, seeking, looping)
         return _serve_range(path, st.st_size, headers, req_headers.get("Range", ""))
     body = path.read_bytes()
     if ext in COMPRESSIBLE and len(body) > 600 and "gzip" in req_headers.get("Accept-Encoding", ""):
