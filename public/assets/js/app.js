@@ -2,6 +2,7 @@
 import { h, $, $$, icon, safeUrl, safeImg, reducedMotion, sleep } from './util.js';
 import * as api from './api.js';
 import { initMusic } from './music.js';
+import { initFx } from './fx.js';
 import { t, S, getLang, otherLang, setLang, initLang, onLangChange, applyStatic, errorText } from './i18n.js';
 import { match, notFound, shared, parseOrder, NAV_DEFAULT, loadAccount } from './views.js';
 import { createSmoke } from './smoke.js';
@@ -265,6 +266,7 @@ async function start() {
   await render(new URL(location.href), { animate: false });
   document.body.classList.add('is-ready');
   if (S(shared.settings, 'music_on') !== '0') initMusic();
+  initFx();
   hit();
   refreshBoot().then(() => { applyBranding(); });
   if (PREVIEW) {

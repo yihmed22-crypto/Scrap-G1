@@ -21,6 +21,7 @@ const A = {
   'a.tsHelp': ['كابتشا مجانية من Cloudflare. أنشئ Widget من لوحة Cloudflare (Turnstile) وضيف g1.pythonanywhere.com كـHostname، وبعدين الصق المفتاحين هون.', 'Free CAPTCHA from Cloudflare. Create a widget in the Cloudflare dashboard (Turnstile), add your site hostname, then paste both keys here.'],
   'a.tsTestOk': ['الاتصال شغّال والمفتاح صح', 'Connection works and the secret key is valid'], 'a.tsBadSecret': ['الاتصال شغّال بس الـSecret غلط', 'Connected, but the secret key is wrong'],
   'a.tsUnreachable': ['السيرفر ما قدر يوصل لـCloudflare (ممكن الاستضافة المجانية بتمنع). بهالحالة الكابتشا ما بتوقف حدا وبينسجّل بالسجل.', 'The server could not reach Cloudflare (a free host may block it). In that case the CAPTCHA lets requests through and logs it.'],
+  's.marquee_on': ['إظهار الشريط المتحرك تحت البداية', 'Show the scrolling banner'], 's.marquee_text': ['نص الشريط (فاضي = الافتراضي)', 'Banner text (empty = default)'],
   's.music_on': ['تشغيل زر الموسيقى بالموقع', 'Show the music button'],
   's.login_required': ['إجبار تسجيل الدخول لعمل طلب أو عرض بيع', 'Require login to order or sell'],
   'a.seller': ['البايع', 'Seller'], 'a.item': ['المادة', 'Item'], 'a.askPrice': ['السعر المطلوب', 'Asking price'], 'a.categories': ['التصنيفات', 'Categories'], 'a.applications': ['طلبات الانضمام', 'Applications'],
@@ -85,7 +86,7 @@ const A = {
   'p.news': ['الأخبار', 'News'], 'p.pages': ['الصفحات', 'Pages'], 'p.members': ['الأعضاء', 'Members'], 'p.products': ['المتجر والتصنيفات', 'Shop & categories'], 'p.buylist': ['قائمة الشراء (نشتري)', 'Buy list (we buy)'], 'p.orders': ['الطلبات', 'Orders'], 'p.applications': ['طلبات الانضمام', 'Applications'], 'p.media': ['الصور', 'Media'],
   'p.settings': ['نصوص الموقع', 'Site texts'], 'p.design': ['التصميم', 'Design'], 'p.discord': ['ديسكورد', 'Discord'], 'p.publish': ['نشر التغييرات', 'Publish'], 'p.audit': ['السجل والتراجع', 'Log & undo'], 'p.backup': ['النسخ الاحتياطي', 'Backup'], 'p.users': ['إدارة المديرين', 'Manage admins'],
   'a.assignRole': ['الرتبة', 'Rank'], 'a.noRole': ['مدير (افتراضي)', 'Manager (default)'], 'a.setRole': ['تغيير الرتبة', 'Change rank'],
-  'g.labels': ['أزرار وقوائم ونصوص', 'Buttons, menu & labels'], 'g.shopcfg': ['المتجر والطلبات', 'Shop & orders'], 'g.music': ['الموسيقى', 'Music'],
+  'g.labels': ['أزرار وقوائم ونصوص', 'Buttons, menu & labels'], 'g.shopcfg': ['المتجر والطلبات', 'Shop & orders'], 'g.music': ['الموسيقى', 'Music'], 'g.marquee': ['الشريط المتحرك', 'Scrolling banner'],
   's.nav_home': ['قائمة: الرئيسية', 'Menu: Home'], 's.nav_news': ['قائمة: الأخبار', 'Menu: News'], 's.nav_gang': ['قائمة: العصابة', 'Menu: Gang'], 's.nav_shop': ['قائمة: المتجر', 'Menu: Shop'], 's.nav_join': ['قائمة: انضم', 'Menu: Join'],
   's.btn_hero_join': ['زر الانضمام الرئيسي', 'Main join button'], 's.btn_hero_shop': ['زر المتجر الرئيسي', 'Main shop button'], 's.btn_discord': ['زر ديسكورد', 'Discord button'], 's.btn_order': ['زر طلب المنتج', 'Order button'],
   's.nav_sell': ['قائمة: نشتري منكم', 'Menu: We buy'], 's.sell_intro': ['مقدمة صفحة نشتري منكم', 'We-buy page intro'],
@@ -560,6 +561,7 @@ const DESIGN_GROUPS = [
   ['g.fonts', [['font_ar', 'select:cairo,system,serif'], ['font_en', 'select:rajdhani,inter,system,mono'], ['content_width', 'num:900:1500'], ['smoke_intensity', 'range'], ['glow_intensity', 'range']]],
   ['g.layout', [['home_sections', 'order:hero,about,crew,news,shop,cta:sec'], ['nav_items', 'order:home,news,gang,shop,sell,join:nv']]],
   ['g.music', [['music_on', 'bool']]],
+  ['g.marquee', [['marquee_on', 'bool'], ['marquee_text', 'text']]],
   ['g.announce', [['announce_on', 'bool'], ['announce_text', 'text'], ['announce_url', 'url']]],
 ];
 
@@ -599,7 +601,7 @@ function settingsBuilder(cur, groups, onChange) {
         const i = h('input', { class: 'input', type: 'number', min: arg1, max: arg2, value: plainVal(k) || 1200, style: { maxWidth: '160px' }, oninput: fire });
         getters[k] = () => i.value; grid.append(h('div', { class: 'field' }, h('label', null, label), i));
       } else if (kind === 'bool') {
-        const c = h('input', { type: 'checkbox', checked: (k === 'orders_enabled' || k === 'login_required' || k === 'music_on') ? plainVal(k) !== '0' : plainVal(k) === '1', onchange: fire });
+        const c = h('input', { type: 'checkbox', checked: (k === 'orders_enabled' || k === 'login_required' || k === 'music_on' || k === 'marquee_on') ? plainVal(k) !== '0' : plainVal(k) === '1', onchange: fire });
         getters[k] = () => c.checked; grid.append(h('label', { class: 'check' }, c, h('span', null, label)));
       } else if (kind === 'order') {
         const keys = arg1.split(','), pre = arg2; let list = [];

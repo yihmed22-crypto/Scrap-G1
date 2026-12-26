@@ -52,6 +52,7 @@ addStrings({
     'err.login_required': 'لازم تسجّل دخول أولًا.', 'err.username_taken': 'اسم المستخدم مأخوذ، جرّب غيره.', 'err.invalid_username': 'اسم المستخدم: 3 إلى 24 حرف إنجليزي أو رقم أو _',
     'err.account_disabled': 'حسابك موقوف. تواصل معنا على ديسكورد.', 'err.captcha_required': 'أكّد إنك مش روبوت أولًا.', 'err.captcha_failed': 'فشل التحقق، جرّب مرة ثانية.', 'err.weak_account_password': 'كلمة السر ضعيفة: 8 أحرف على الأقل وفيها حروف وأرقام.',
     'guar.title': 'ضمان المتجر', 'guar.text': 'هدول ناس اشتروا من المتجر وتم التسليم. شاهد المقطع بنفسك.', 'guar.watch': 'شاهد المقطع', 'guar.close': 'إغلاق', 'guar.buyer': 'المشتري',
+    'home.marquee': 'سكراب  •  صدق  •  أمانة  •  ثابتين',
     'shop.sellTitle': 'بدك تبيعنا؟', 'shop.sellText': 'نشتري منكم هالمواد. دخّل ديسكورد وكلّمنا وبنتفق على السعر.', 'shop.sellAll': 'شوف القائمة كاملة',
     'sf.title': 'بدك تبيعنا؟ عبّي هالنموذج', 'sf.item': 'شو بدك تبيع', 'sf.qty': 'الكمية', 'sf.price': 'السعر اللي بدك ياه', 'sf.seller': 'اسمك في اللعبة',
     'sf.discord': 'حساب ديسكورد', 'sf.note': 'ملاحظة (اختياري)', 'sf.submit': 'أرسل عرض البيع', 'sf.sending': 'جارٍ الإرسال…',
@@ -70,6 +71,7 @@ addStrings({
     'err.login_required': 'Please log in first.', 'err.username_taken': 'That username is taken.', 'err.invalid_username': 'Username: 3-24 letters, numbers or _',
     'err.account_disabled': 'Your account is suspended. Contact us on Discord.', 'err.captcha_required': 'Please confirm you are not a robot first.', 'err.captcha_failed': 'Verification failed, try again.', 'err.weak_account_password': 'Weak password: at least 8 characters with letters and numbers.',
     'guar.title': 'Shop guarantee', 'guar.text': 'Real buyers who got their order. Watch the clip yourself.', 'guar.watch': 'Watch clip', 'guar.close': 'Close', 'guar.buyer': 'Buyer',
+    'home.marquee': 'SCRAP  •  HONOR  •  TRUST  •  UNSHAKEN',
     'shop.sellTitle': 'Want to sell to us?', 'shop.sellText': 'We buy these items. Join our Discord and we will agree on the price.', 'shop.sellAll': 'See the full list',
     'sf.title': 'Want to sell? Fill in this form', 'sf.item': 'What do you want to sell', 'sf.qty': 'Quantity', 'sf.price': 'Your asking price', 'sf.seller': 'Your in-game name',
     'sf.discord': 'Discord handle', 'sf.note': 'Note (optional)', 'sf.submit': 'Send sell offer', 'sf.sending': 'Sending…',
@@ -228,7 +230,11 @@ async function home() {
       link('/join', { class: 'btn btn-primary btn-lg' }, h('span', null, lab(st, 'btn_hero_join', t('home.cta.join'))), icon('arrow', 'arrow')),
       joinUrl ? h('a', { class: 'btn btn-ghost btn-lg', href: joinUrl, target: '_blank', rel: 'noopener noreferrer' }, icon('discord'), h('span', null, lab(st, 'btn_discord', t('join.discordBtn')))) : null)));
 
-  return { home: true, title: S(st, 'site_tagline'), desc: S(st, 'seo_description'), node: h('div', null, ...parseOrder(S(st, 'home_sections'), SECTION_DEFAULT).filter((x) => x.on).map((x) => ({ hero, about, crew, news: newsSec, shop: shopSec, cta })[x.key])) };
+  const mqOn = S(st, 'marquee_on') !== '0';
+  const mqText = S(st, 'marquee_text') || t('home.marquee');
+  const marquee = mqOn && mqText ? h('div', { class: 'marquee', 'aria-hidden': 'true' },
+    h('div', { class: 'marquee-track' }, [0, 1].map(() => h('div', { class: 'marquee-set' }, Array.from({ length: 6 }, () => h('span', null, mqText, h('i', null, '✦'))))))) : null;
+  return { home: true, title: S(st, 'site_tagline'), desc: S(st, 'seo_description'), node: h('div', null, ...parseOrder(S(st, 'home_sections'), SECTION_DEFAULT).filter((x) => x.on).flatMap((x) => (x.key === 'hero' ? [hero, marquee] : [({ about, crew, news: newsSec, shop: shopSec, cta })[x.key]])).filter(Boolean)) };
 }
 
 /* ------------------------------------------------------------------- news */

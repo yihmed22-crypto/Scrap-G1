@@ -4,6 +4,8 @@
   --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.16);
   --text:#f1f1f5; --muted:#9a9aa8; --grey:#6b6d7a;
   --r-common:#8b8d98; --r-uncommon:#d0d3dc; --r-rare:#ff8a1f; --r-epic:#ff2b3f; --r-legendary:#ffd24a;
+  --ember:#ff6a2b; --grad:linear-gradient(135deg,var(--red-2),var(--red) 55%,#a30717); --grad-text:linear-gradient(180deg,#fff,#c9cad4);
+  --font-ar-display:'Lalezar','Cairo','Segoe UI',Tahoma,sans-serif; --font-en-display:'Oswald','Rajdhani','Segoe UI',sans-serif;
   --font-ar:'Cairo','Segoe UI',Tahoma,system-ui,sans-serif;
   --font-en:'Rajdhani','Inter','Segoe UI',system-ui,sans-serif;
   --font-body-en:'Inter','Segoe UI',system-ui,sans-serif;
@@ -355,3 +357,52 @@ button.guar-card:hover,button.guar-card:focus-visible{border-color:var(--red);tr
 .clip-frame iframe,.clip-frame video{width:100%;height:100%;border:0;display:block}
 .clip-close{position:absolute;inset-block-start:-44px;inset-inline-end:0;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#16161d;color:#fff;font-size:1.5rem;line-height:1;cursor:pointer}
 .no-scroll{overflow:hidden}
+
+/* ================= home motion, cohesive palette, display fonts ================= */
+::selection{background:var(--red);color:#fff}
+html{scrollbar-color:var(--red) var(--bg-2)}
+::-webkit-scrollbar{width:10px;height:10px} ::-webkit-scrollbar-track{background:var(--bg-2)} ::-webkit-scrollbar-thumb{background:linear-gradient(var(--red-2),#7a0513);border-radius:6px}
+/* display fonts for big titles (Arabic: Lalezar, English: Oswald) */
+html[lang=ar] h1,html[lang=ar] .section-title,html[lang=ar] .hero-title,html[lang=ar] .cta-banner h2{font-family:var(--font-ar-display);font-weight:400;letter-spacing:0}
+html[lang=ar] .hero-title{line-height:1.15;-webkit-text-stroke:.6px currentColor}
+html[lang=en] h1,html[lang=en] .section-title,html[lang=en] .hero-title,html[lang=en] .cta-banner h2{font-family:var(--font-en-display);font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+html[lang=en] .hero-title{line-height:1.02}
+/* one palette: red -> ember gradient is the only accent beyond greys */
+.btn-primary{background:var(--grad)}
+.btn{position:relative;overflow:hidden}
+.btn-primary::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease);pointer-events:none}
+.btn-primary:hover::after{transform:translateX(120%)}
+.section-title::before{background:linear-gradient(var(--red-2),var(--ember));box-shadow:0 0 16px rgba(255,59,78,.6);transform-origin:top;transition:transform .8s var(--ease) .15s}
+.reveal:not(.is-in) .section-title::before{transform:scaleY(.2)}
+.hero-stat dd{background:linear-gradient(180deg,#fff 20%,var(--red-2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.kicker{background:linear-gradient(90deg,var(--red-2),var(--ember));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.kicker::before{background:linear-gradient(90deg,var(--red),var(--ember))}
+/* hero: living glow behind the title, slow background drift */
+.hero::before{content:"";position:absolute;inset:-20% -10% auto -10%;height:90%;z-index:-1;pointer-events:none;
+  background:radial-gradient(40% 55% at 30% 40%,rgba(225,10,34,.30),transparent 70%),radial-gradient(35% 45% at 75% 60%,rgba(255,106,43,.13),transparent 70%);animation:heroGlow 12s ease-in-out infinite alternate}
+@keyframes heroGlow{from{transform:translate3d(-3%,0,0) scale(1);opacity:.85}to{transform:translate3d(4%,3%,0) scale(1.12);opacity:1}}
+.hero-bg{will-change:transform}
+.hero-title{text-shadow:0 0 30px rgba(225,10,34,.35)}
+@media (prefers-reduced-motion:no-preference){
+  .hero-flags,.flags-x{animation-timing-function:ease-in-out}
+}
+#embers{position:fixed;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none}
+/* scrolling banner under the hero */
+.marquee{overflow:hidden;border-block:1px solid var(--line);background:linear-gradient(90deg,rgba(225,10,34,.14),rgba(10,10,14,.7) 30%,rgba(10,10,14,.7) 70%,rgba(225,10,34,.14));padding-block:.85rem;direction:ltr;position:relative;z-index:1}
+.marquee-track{display:flex;width:max-content;animation:marquee 38s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-set{display:flex;flex:none}
+.marquee-set span{display:inline-flex;align-items:center;gap:1.6rem;padding-inline-end:1.6rem;white-space:pre;font-family:var(--font-en-display);font-weight:700;font-size:clamp(1.1rem,2.6vw,1.6rem);letter-spacing:.14em;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.55)}
+html[lang=ar] .marquee-set span{font-family:var(--font-ar-display);font-weight:400;letter-spacing:.04em;-webkit-text-stroke:0;color:rgba(255,255,255,.82)}
+.marquee-set i{font-style:normal;color:var(--red-2);-webkit-text-stroke:0;font-size:.8em}
+@keyframes marquee{to{transform:translateX(-50%)}}
+/* card spotlight + lift */
+.card,.value-card,.cta-banner,.guar-card{position:relative}
+.card::after,.value-card::after,.cta-banner::after,.guar-card::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .35s;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,0),rgba(255,59,78,.16),transparent 65%)}
+.card:hover::after,.value-card:hover::after,.cta-banner:hover::after,.guar-card:hover::after{opacity:1}
+.value-card{transition:transform .35s var(--ease),border-color .3s,box-shadow .3s}
+.value-card:hover{transform:translateY(-4px);border-color:rgba(255,59,78,.5);box-shadow:0 16px 36px -20px var(--red)}
+.cta-banner{box-shadow:0 0 70px -28px var(--red);background-size:140% 140%;animation:ctaShift 9s ease-in-out infinite alternate}
+@keyframes ctaShift{from{background-position:0 0,0 0}to{background-position:30% 20%,0 0}}
+@media (prefers-reduced-motion:reduce){.marquee-track,.hero::before,.cta-banner{animation:none!important}#embers{display:none}}
